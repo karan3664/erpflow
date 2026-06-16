@@ -58,7 +58,8 @@ CRM · Sales · Inventory · Purchase · Accounts · HRMS · Service · Manufact
 ### 1. Clone & install
 
 ```bash
-git clone https://github.com/karan3664/erpflow.git
+git clone git@github.intuit.com:kbrahmaxatr/erpflow.git
+# or: git clone https://github.com/karan3664/erpflow.git  (when mirrored to GitHub.com)
 cd erpflow
 pnpm install
 ```
