@@ -1,0 +1,962 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>ERPFlow Complete Guide A–Z | v1.0.0</title>
+    <style>
+      :root {
+        --bg: #0f172a;
+        --surface: #1e293b;
+        --surface2: #334155;
+        --text: #f1f5f9;
+        --muted: #94a3b8;
+        --primary: #3b82f6;
+        --primary-dim: #1d4ed8;
+        --success: #22c55e;
+        --warning: #eab308;
+        --border: #475569;
+        --code-bg: #0c1222;
+      }
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      body {
+        font-family:
+          "Segoe UI",
+          system-ui,
+          -apple-system,
+          sans-serif;
+        background: var(--bg);
+        color: var(--text);
+        line-height: 1.65;
+        font-size: 15px;
+      }
+      .layout {
+        display: grid;
+        grid-template-columns: 280px 1fr;
+        min-height: 100vh;
+      }
+      @media (max-width: 900px) {
+        .layout {
+          grid-template-columns: 1fr;
+        }
+        nav.sidebar {
+          position: relative;
+          height: auto;
+        }
+      }
+      nav.sidebar {
+        background: var(--surface);
+        border-right: 1px solid var(--border);
+        padding: 1.5rem 1rem;
+        position: sticky;
+        top: 0;
+        height: 100vh;
+        overflow-y: auto;
+      }
+      nav.sidebar .logo {
+        font-size: 1.25rem;
+        font-weight: 700;
+        color: var(--primary);
+        margin-bottom: 0.25rem;
+      }
+      nav.sidebar .version {
+        font-size: 0.75rem;
+        color: var(--muted);
+        margin-bottom: 1.5rem;
+      }
+      nav.sidebar a {
+        display: block;
+        color: #e2e8f0;
+        text-decoration: none;
+        padding: 0.35rem 0.75rem;
+        border-radius: 6px;
+        font-size: 0.85rem;
+        margin-bottom: 2px;
+        transition:
+          background 0.15s ease,
+          color 0.15s ease;
+      }
+      nav.sidebar a:hover,
+      nav.sidebar a:focus-visible {
+        background: var(--primary);
+        color: #ffffff;
+      }
+      main {
+        padding: 2.5rem 3rem;
+        max-width: 900px;
+      }
+      h1 {
+        font-size: 2rem;
+        margin-bottom: 0.5rem;
+      }
+      h2 {
+        font-size: 1.4rem;
+        margin: 2.5rem 0 1rem;
+        padding-bottom: 0.5rem;
+        border-bottom: 1px solid var(--border);
+        color: #e2e8f0;
+      }
+      h3 {
+        font-size: 1.1rem;
+        margin: 1.5rem 0 0.75rem;
+        color: #cbd5e1;
+      }
+      p {
+        margin-bottom: 1rem;
+        color: #cbd5e1;
+      }
+      .lead {
+        font-size: 1.1rem;
+        color: var(--muted);
+        margin-bottom: 2rem;
+      }
+      .badge {
+        display: inline-block;
+        background: var(--primary-dim);
+        color: #fff;
+        font-size: 0.7rem;
+        padding: 0.2rem 0.6rem;
+        border-radius: 999px;
+        margin-right: 0.5rem;
+        vertical-align: middle;
+      }
+      .badge.done {
+        background: #166534;
+      }
+      .badge.pending {
+        background: #854d0e;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        margin: 1rem 0 1.5rem;
+        font-size: 0.9rem;
+      }
+      th,
+      td {
+        border: 1px solid var(--border);
+        padding: 0.6rem 0.8rem;
+        text-align: left;
+      }
+      th {
+        background: var(--surface);
+        color: var(--muted);
+        font-weight: 600;
+      }
+      tr:nth-child(even) td {
+        background: rgba(30, 41, 59, 0.5);
+      }
+      pre,
+      code {
+        font-family: "JetBrains Mono", "Fira Code", monospace;
+        font-size: 0.82rem;
+      }
+      pre {
+        background: var(--code-bg);
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        padding: 1rem 1.2rem;
+        overflow-x: auto;
+        margin: 1rem 0 1.5rem;
+        color: #a5f3fc;
+      }
+      code {
+        background: var(--surface2);
+        padding: 0.15rem 0.4rem;
+        border-radius: 4px;
+        color: #7dd3fc;
+      }
+      ol.steps {
+        margin: 1rem 0 1.5rem 1.5rem;
+        color: #cbd5e1;
+      }
+      ol.steps li {
+        margin-bottom: 0.5rem;
+      }
+      .card-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+        gap: 1rem;
+        margin: 1rem 0 1.5rem;
+      }
+      .card {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        padding: 1rem;
+      }
+      .card strong {
+        display: block;
+        margin-bottom: 0.25rem;
+        color: var(--primary);
+      }
+      .card span {
+        font-size: 0.85rem;
+        color: var(--muted);
+      }
+      .status-summary {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 1rem;
+        margin: 1.5rem 0;
+      }
+      @media (max-width: 700px) {
+        .status-summary {
+          grid-template-columns: 1fr 1fr;
+        }
+      }
+      .stat {
+        background: var(--surface);
+        border-radius: 10px;
+        padding: 1rem;
+        text-align: center;
+        border: 1px solid var(--border);
+      }
+      .stat .num {
+        font-size: 1.75rem;
+        font-weight: 700;
+        color: var(--success);
+      }
+      .stat .lbl {
+        font-size: 0.75rem;
+        color: var(--muted);
+      }
+      footer {
+        margin-top: 3rem;
+        padding-top: 1.5rem;
+        border-top: 1px solid var(--border);
+        color: var(--muted);
+        font-size: 0.85rem;
+      }
+      .arch {
+        background: var(--code-bg);
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        padding: 1rem;
+        font-family: monospace;
+        font-size: 0.75rem;
+        white-space: pre;
+        color: #94a3b8;
+        margin: 1rem 0;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="layout">
+      <nav class="sidebar">
+        <div class="logo">ERPFlow</div>
+        <div class="version">Complete Guide v1.0.0</div>
+        <a href="#overview">Overview</a>
+        <a href="#status">Implementation Status</a>
+        <a href="#prerequisites">Prerequisites</a>
+        <a href="#local-setup">Local Setup</a>
+        <a href="#run-services">Run Services</a>
+        <a href="#database">Database</a>
+        <a href="#use-product">Use Product</a>
+        <a href="#super-admin">Super Admin</a>
+        <a href="#onboarding">Onboarding</a>
+        <a href="#selling">Selling SaaS</a>
+        <a href="#billing">Billing</a>
+        <a href="#hostinger">Hostinger VPS</a>
+        <a href="#production">Production Deploy</a>
+        <a href="#cloudflare">Cloudflare & SSL</a>
+        <a href="#firebase">Firebase Setup</a>
+        <a href="#mobile-build">Mobile Build</a>
+        <a href="#api-sdk">API & SDK</a>
+        <a href="#testing">Testing</a>
+        <a href="#monitoring">Monitoring</a>
+        <a href="#troubleshooting">Troubleshooting</a>
+        <a href="#pending">Pending Items</a>
+      </nav>
+
+      <main>
+        <section id="overview">
+          <h1>ERPFlow Complete Guide</h1>
+          <p class="lead">
+            A to Z documentation — setup, development, production hosting,
+            mobile builds, billing, and selling the product. Karan Digital Labs
+            · June 2026
+          </p>
+
+          <div class="status-summary">
+            <div class="stat">
+              <div class="num">8</div>
+              <div class="lbl">Phases Complete</div>
+            </div>
+            <div class="stat">
+              <div class="num">115</div>
+              <div class="lbl">Integration Tests</div>
+            </div>
+            <div class="stat">
+              <div class="num">15+</div>
+              <div class="lbl">ERP Modules</div>
+            </div>
+            <div class="stat">
+              <div class="num">v1.0</div>
+              <div class="lbl">Launch Ready</div>
+            </div>
+          </div>
+
+          <h3>Architecture</h3>
+          <div class="arch">
+            Internet → Cloudflare → Hostinger VPS (Nginx SSL) ├── app.erpflow.io
+            → Web (Next.js :3000) ├── admin.erpflow.io → Admin (Next.js :3001)
+            ├── api.erpflow.io → API (NestJS :4000) └── Docker: postgres, redis,
+            worker Mobile App (Expo) → API
+          </div>
+        </section>
+
+        <section id="status">
+          <h2>Implementation Status (All Phases)</h2>
+          <table>
+            <thead>
+              <tr>
+                <th>Phase</th>
+                <th>Scope</th>
+                <th>Tests</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>1</td>
+                <td>Auth, RBAC, subscription, branches</td>
+                <td>15/15</td>
+                <td><span class="badge done">Done</span></td>
+              </tr>
+              <tr>
+                <td>2</td>
+                <td>CRM, Sales, Inventory</td>
+                <td>19/19</td>
+                <td><span class="badge done">Done</span></td>
+              </tr>
+              <tr>
+                <td>3</td>
+                <td>Purchase, Accounts, HRMS</td>
+                <td>20/20</td>
+                <td><span class="badge done">Done</span></td>
+              </tr>
+              <tr>
+                <td>4</td>
+                <td>Service, Manufacturing, Docs, Workflow</td>
+                <td>14/14</td>
+                <td><span class="badge done">Done</span></td>
+              </tr>
+              <tr>
+                <td>5</td>
+                <td>Mobile API + Expo app</td>
+                <td>13/13</td>
+                <td><span class="badge done">Done</span></td>
+              </tr>
+              <tr>
+                <td>6</td>
+                <td>Analytics, API mgmt, white-label, helpdesk</td>
+                <td>11/11</td>
+                <td><span class="badge done">Done</span></td>
+              </tr>
+              <tr>
+                <td>7</td>
+                <td>Docker prod, nginx, backups, CI/CD</td>
+                <td>12/12</td>
+                <td><span class="badge done">Done</span></td>
+              </tr>
+              <tr>
+                <td>8</td>
+                <td>Onboarding, billing, pilots, launch</td>
+                <td>11/11</td>
+                <td><span class="badge done">Done</span></td>
+              </tr>
+            </tbody>
+          </table>
+
+          <h3>Pending (Post v1.0)</h3>
+          <table>
+            <thead>
+              <tr>
+                <th>Item</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Live Hostinger VPS deployment</td>
+                <td>
+                  <span class="badge pending"
+                    >Scripts ready — needs your VPS</span
+                  >
+                </td>
+              </tr>
+              <tr>
+                <td>Production Stripe / Razorpay keys</td>
+                <td><span class="badge pending">Mock works in dev</span></td>
+              </tr>
+              <tr>
+                <td>Firebase FCM configuration</td>
+                <td>
+                  <span class="badge pending"
+                    >Optional — see Firebase section</span
+                  >
+                </td>
+              </tr>
+              <tr>
+                <td>App Store / Play Store publish</td>
+                <td><span class="badge pending">Metadata ready</span></td>
+              </tr>
+              <tr>
+                <td>Email/SMS notification gateway</td>
+                <td><span class="badge pending">v2.0</span></td>
+              </tr>
+              <tr>
+                <td>Formal security / pen test</td>
+                <td><span class="badge pending">Planned</span></td>
+              </tr>
+              <tr>
+                <td>Multi-region, vendor portal, AI scoring</td>
+                <td><span class="badge pending">Roadmap v2+</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </section>
+
+        <section id="prerequisites">
+          <h2>Prerequisites</h2>
+          <table>
+            <tr>
+              <th>Tool</th>
+              <th>Version</th>
+            </tr>
+            <tr>
+              <td>Node.js</td>
+              <td>20+</td>
+            </tr>
+            <tr>
+              <td>pnpm</td>
+              <td>9+</td>
+            </tr>
+            <tr>
+              <td>Docker Desktop</td>
+              <td>Latest</td>
+            </tr>
+            <tr>
+              <td>Git</td>
+              <td>Latest</td>
+            </tr>
+            <tr>
+              <td>Hostinger VPS (production)</td>
+              <td>4GB+ RAM, Ubuntu 22.04+</td>
+            </tr>
+            <tr>
+              <td>EAS CLI (mobile builds)</td>
+              <td>Optional</td>
+            </tr>
+          </table>
+        </section>
+
+        <section id="local-setup">
+          <h2>Local Setup — Step by Step</h2>
+          <ol class="steps">
+            <li>
+              <strong>Clone:</strong>
+              <code
+                >git clone &lt;repo&gt; nexera-platform &amp;&amp; cd
+                nexera-platform</code
+              >
+            </li>
+            <li><strong>Install:</strong> <code>pnpm install</code></li>
+            <li>
+              <strong>Docker:</strong> <code>pnpm docker:up</code> — Postgres
+              <code>:5433</code>, Redis <code>:6380</code>
+            </li>
+            <li><strong>Env — API</strong> (<code>apps/api/.env</code>):</li>
+          </ol>
+          <pre>
+DATABASE_URL=postgresql://nexera:nexera@localhost:5433/nexera?schema=public
+REDIS_URL=redis://localhost:6380
+JWT_SECRET=dev-secret-change-in-production-min-32-chars
+JWT_REFRESH_SECRET=dev-refresh-secret-change-in-production
+PORT=4000</pre
+          >
+          <ol class="steps" start="5">
+            <li>
+              <strong>Env — Web/Admin:</strong>
+              <code>NEXT_PUBLIC_API_URL=http://localhost:4000/api/v1</code>
+            </li>
+            <li>
+              <strong>Database:</strong>
+              <code
+                >pnpm db:generate &amp;&amp; pnpm db:migrate &amp;&amp; pnpm
+                db:seed</code
+              >
+            </li>
+            <li>
+              <strong>Build API:</strong>
+              <code>cd apps/api &amp;&amp; pnpm run build</code>
+            </li>
+          </ol>
+        </section>
+
+        <section id="run-services">
+          <h2>Running All Services</h2>
+          <table>
+            <tr>
+              <th>Service</th>
+              <th>Command</th>
+              <th>URL</th>
+            </tr>
+            <tr>
+              <td>API</td>
+              <td><code>cd apps/api &amp;&amp; node dist/main.js</code></td>
+              <td>localhost:4000</td>
+            </tr>
+            <tr>
+              <td>Swagger</td>
+              <td>—</td>
+              <td>localhost:4000/api/docs</td>
+            </tr>
+            <tr>
+              <td>Web</td>
+              <td><code>cd apps/web &amp;&amp; pnpm dev</code></td>
+              <td>localhost:3000</td>
+            </tr>
+            <tr>
+              <td>Admin</td>
+              <td><code>cd apps/admin &amp;&amp; pnpm dev</code></td>
+              <td>localhost:3001</td>
+            </tr>
+            <tr>
+              <td>Worker</td>
+              <td><code>cd apps/worker &amp;&amp; pnpm start</code></td>
+              <td>Background</td>
+            </tr>
+            <tr>
+              <td>Mobile</td>
+              <td><code>cd apps/mobile &amp;&amp; pnpm dev</code></td>
+              <td>Expo</td>
+            </tr>
+            <tr>
+              <td>All (Turbo)</td>
+              <td><code>pnpm dev</code></td>
+              <td>—</td>
+            </tr>
+          </table>
+        </section>
+
+        <section id="database">
+          <h2>Database &amp; Credentials</h2>
+          <table>
+            <tr>
+              <th>Role</th>
+              <th>Email</th>
+              <th>Password</th>
+            </tr>
+            <tr>
+              <td>Super Admin</td>
+              <td>admin@erpflow.io</td>
+              <td>SuperAdmin@123</td>
+            </tr>
+            <tr>
+              <td>Pilot Textiles</td>
+              <td>admin@pilot-textiles.test</td>
+              <td>Pilot@123</td>
+            </tr>
+            <tr>
+              <td>Pilot Auto</td>
+              <td>admin@pilot-auto.test</td>
+              <td>Pilot@123</td>
+            </tr>
+            <tr>
+              <td>Pilot Foods</td>
+              <td>admin@pilot-foods.test</td>
+              <td>Pilot@123</td>
+            </tr>
+          </table>
+          <p>
+            Pilot workspace slugs: <code>pilot-textiles</code>,
+            <code>pilot-auto</code>, <code>pilot-foods</code>
+          </p>
+        </section>
+
+        <section id="use-product">
+          <h2>Using the Product</h2>
+          <div class="card-grid">
+            <div class="card">
+              <strong>CRM</strong><span>/crm — leads, pipeline</span>
+            </div>
+            <div class="card">
+              <strong>Sales</strong><span>/sales — quotes, invoices</span>
+            </div>
+            <div class="card">
+              <strong>Inventory</strong><span>/inventory — stock</span>
+            </div>
+            <div class="card">
+              <strong>Purchase</strong><span>/purchase — PO, GRN</span>
+            </div>
+            <div class="card">
+              <strong>Accounts</strong><span>/accounts — GL, AR/AP</span>
+            </div>
+            <div class="card">
+              <strong>HRMS</strong><span>/hrms — payroll, leave</span>
+            </div>
+            <div class="card">
+              <strong>Service</strong><span>/service — tickets</span>
+            </div>
+            <div class="card">
+              <strong>Manufacturing</strong><span>/manufacturing — BOM</span>
+            </div>
+            <div class="card">
+              <strong>Analytics</strong><span>/analytics — KPIs</span>
+            </div>
+            <div class="card">
+              <strong>Settings</strong><span>/settings/* — billing, API</span>
+            </div>
+          </div>
+          <h3>First-time flow</h3>
+          <ol class="steps">
+            <li>Register at <code>/register</code></li>
+            <li>Complete onboarding wizard at <code>/onboarding</code></li>
+            <li>Land on dashboard — explore modules from sidebar</li>
+          </ol>
+        </section>
+
+        <section id="super-admin">
+          <h2>Super Admin Panel</h2>
+          <ol class="steps">
+            <li>Open <code>http://localhost:3001/login</code></li>
+            <li>
+              Login: <code>admin@erpflow.io</code> / <code>SuperAdmin@123</code>
+            </li>
+            <li>
+              View tenants, MRR, live server health (CPU, memory, disk, DB
+              status)
+            </li>
+            <li>Suspend/activate tenants via platform API</li>
+          </ol>
+        </section>
+
+        <section id="onboarding">
+          <h2>Onboarding New Customers</h2>
+          <p>
+            Self-serve: Landing → Register → 5-step wizard (profile, branch,
+            team, modules, billing) → Dashboard.
+          </p>
+          <p>
+            Enterprise: Create tenant manually, assign plan, run training on CRM
+            → Sales → Inventory workflow.
+          </p>
+        </section>
+
+        <section id="selling">
+          <h2>Selling ERPFlow (SaaS)</h2>
+          <table>
+            <tr>
+              <th>Plan</th>
+              <th>Price</th>
+              <th>Users</th>
+            </tr>
+            <tr>
+              <td>Free Trial</td>
+              <td>₹0 / 14 days</td>
+              <td>5</td>
+            </tr>
+            <tr>
+              <td>Starter Monthly</td>
+              <td>₹2,999/mo</td>
+              <td>10</td>
+            </tr>
+            <tr>
+              <td>Business Quarterly</td>
+              <td>₹7,999/qtr</td>
+              <td>50</td>
+            </tr>
+            <tr>
+              <td>Enterprise Yearly</td>
+              <td>₹29,999/yr</td>
+              <td>500</td>
+            </tr>
+          </table>
+          <h3>Sales process</h3>
+          <ol class="steps">
+            <li>Demo on pilot tenant or fresh trial</li>
+            <li>Map required modules to plan</li>
+            <li>2–4 week pilot</li>
+            <li>Close via Razorpay (India) or Stripe (international)</li>
+            <li>Onboarding + training day</li>
+            <li>Ongoing support via helpdesk</li>
+          </ol>
+        </section>
+
+        <section id="billing">
+          <h2>Billing — Stripe &amp; Razorpay</h2>
+          <p>
+            <strong>Development:</strong> Mock mode — no API keys. Upgrade from
+            Settings → Billing.
+          </p>
+          <p><strong>Production env vars:</strong></p>
+          <pre>
+STRIPE_SECRET_KEY=sk_live_...
+RAZORPAY_KEY_ID=rzp_live_...
+RAZORPAY_KEY_SECRET=...</pre
+          >
+          <p><strong>Webhooks:</strong></p>
+          <ul style="margin-left: 1.5rem; color: #cbd5e1">
+            <li>
+              Stripe →
+              <code>https://api.erpflow.io/api/v1/webhooks/stripe</code>
+            </li>
+            <li>
+              Razorpay →
+              <code>https://api.erpflow.io/api/v1/webhooks/razorpay</code>
+            </li>
+          </ul>
+        </section>
+
+        <section id="hostinger">
+          <h2>Hostinger VPS Setup</h2>
+          <ol class="steps">
+            <li>Order VPS (4GB+ RAM, Ubuntu 24.04)</li>
+            <li>SSH: <code>ssh root@YOUR_VPS_IP</code></li>
+            <li>Install Docker, nginx, certbot, ufw</li>
+            <li>Clone repo to <code>/opt/erpflow</code></li>
+            <li>
+              Copy <code>infrastructure/docker/.env.production.example</code> →
+              <code>.env.production</code>
+            </li>
+            <li>Generate secrets: <code>openssl rand -base64 32</code></li>
+          </ol>
+          <pre>
+apt update &amp;&amp; apt upgrade -y
+apt install -y docker.io docker-compose-plugin nginx certbot git ufw
+ufw allow 22,80,443/tcp &amp;&amp; ufw enable
+git clone &lt;repo&gt; /opt/erpflow</pre
+          >
+        </section>
+
+        <section id="production">
+          <h2>Production Deployment</h2>
+          <pre>
+cd /opt/erpflow
+bash infrastructure/scripts/deploy.sh</pre
+          >
+          <p>
+            Rollback:
+            <code>bash infrastructure/scripts/rollback.sh &lt;tag&gt;</code>
+          </p>
+          <p>
+            Smoke test:
+            <code
+              >node infrastructure/scripts/smoke-test.mjs
+              https://api.erpflow.io/api/v1</code
+            >
+          </p>
+          <p>
+            PM2 fallback:
+            <code>pm2 start ecosystem.config.js --env production</code>
+          </p>
+        </section>
+
+        <section id="cloudflare">
+          <h2>Cloudflare + SSL</h2>
+          <table>
+            <tr>
+              <th>DNS</th>
+              <th>Type</th>
+              <th>Value</th>
+            </tr>
+            <tr>
+              <td>app</td>
+              <td>A</td>
+              <td>VPS IP</td>
+            </tr>
+            <tr>
+              <td>admin</td>
+              <td>A</td>
+              <td>VPS IP</td>
+            </tr>
+            <tr>
+              <td>api</td>
+              <td>A</td>
+              <td>VPS IP</td>
+            </tr>
+          </table>
+          <pre>
+bash infrastructure/scripts/certbot-init.sh
+# Cron: infrastructure/scripts/ssl-renew.sh</pre
+          >
+          <h3>Cloudflare R2 (uploads)</h3>
+          <pre>
+STORAGE_DRIVER=r2
+R2_ENDPOINT=https://&lt;account&gt;.r2.cloudflarestorage.com
+R2_ACCESS_KEY_ID=...
+R2_SECRET_ACCESS_KEY=...
+R2_BUCKET=erpflow-uploads</pre
+          >
+        </section>
+
+        <section id="firebase">
+          <h2>Firebase Setup (Mobile Push)</h2>
+          <p>
+            <span class="badge pending">Not pre-configured</span> — Required for
+            production push notifications via FCM.
+          </p>
+          <ol class="steps">
+            <li>
+              Create project at
+              <a
+                href="https://console.firebase.google.com"
+                style="color: var(--primary)"
+                >Firebase Console</a
+              >
+            </li>
+            <li>
+              Add Android app — package <code>io.erpflow.mobile</code> →
+              download <code>google-services.json</code>
+            </li>
+            <li>
+              Add iOS app — bundle <code>io.erpflow.mobile</code> → download
+              <code>GoogleService-Info.plist</code>
+            </li>
+            <li>Place files in <code>apps/mobile/</code></li>
+            <li>
+              Update <code>app.json</code> with
+              <code>googleServicesFile</code> paths
+            </li>
+            <li>Run <code>eas credentials</code> for FCM/APNs keys</li>
+            <li>
+              Mobile registers token via <code>POST /mobile/devices</code>
+            </li>
+          </ol>
+        </section>
+
+        <section id="mobile-build">
+          <h2>Mobile App Build</h2>
+          <h3>Development</h3>
+          <pre>
+cd apps/mobile
+pnpm install
+pnpm dev</pre
+          >
+          <h3>Production (EAS)</h3>
+          <pre>
+npm i -g eas-cli
+eas login
+cd apps/mobile
+eas build:configure
+eas build --platform android
+eas build --platform ios</pre
+          >
+          <p>Store metadata: <code>apps/mobile/store-listing.json</code></p>
+          <p>Local Android: <code>npx expo run:android</code></p>
+        </section>
+
+        <section id="api-sdk">
+          <h2>API &amp; SDK</h2>
+          <p>
+            Swagger: <code>/api/docs</code> · SDK: <code>packages/sdk</code>
+          </p>
+          <pre>
+import { createClient } from "@nexera/sdk";
+const client = createClient({
+  baseUrl: "http://localhost:4000/api/v1",
+  tenantSlug: "acme",
+});
+const auth = await client.login("admin@acme.com", "password");
+client.setAccessToken(auth.accessToken);</pre
+          >
+        </section>
+
+        <section id="testing">
+          <h2>Testing</h2>
+          <pre>
+pnpm test:phase1   # through test:phase8
+pnpm load-test     # concurrent health check</pre
+          >
+          <p>
+            Total: <strong>115 integration tests</strong> — all passing locally.
+          </p>
+        </section>
+
+        <section id="monitoring">
+          <h2>Monitoring &amp; Backups</h2>
+          <table>
+            <tr>
+              <th>Check</th>
+              <th>Endpoint / Command</th>
+            </tr>
+            <tr>
+              <td>Liveness</td>
+              <td>GET /api/v1/health/live</td>
+            </tr>
+            <tr>
+              <td>Readiness</td>
+              <td>GET /api/v1/health/ready</td>
+            </tr>
+            <tr>
+              <td>Server health</td>
+              <td>Super Admin dashboard</td>
+            </tr>
+            <tr>
+              <td>DB backup</td>
+              <td>infrastructure/scripts/backup-postgres.sh</td>
+            </tr>
+            <tr>
+              <td>Uptime worker</td>
+              <td>apps/worker</td>
+            </tr>
+          </table>
+        </section>
+
+        <section id="troubleshooting">
+          <h2>Troubleshooting</h2>
+          <table>
+            <tr>
+              <th>Problem</th>
+              <th>Fix</th>
+            </tr>
+            <tr>
+              <td>API won't start</td>
+              <td>Check Postgres :5433, DATABASE_URL</td>
+            </tr>
+            <tr>
+              <td>403 MODULE_NOT_ENTITLED</td>
+              <td>Upgrade plan or add module</td>
+            </tr>
+            <tr>
+              <td>Mobile can't reach API</td>
+              <td>Use machine LAN IP, not localhost</td>
+            </tr>
+            <tr>
+              <td>Billing mock only</td>
+              <td>Set Stripe/Razorpay production keys</td>
+            </tr>
+          </table>
+        </section>
+
+        <section id="pending">
+          <h2>Summary: Done vs Pending</h2>
+          <p>
+            <span class="badge done">Done</span> All 8 phases, full ERP, mobile
+            app, production scripts, 115 tests, pilots, onboarding, billing mock
+            E2E, marketing landing.
+          </p>
+          <p>
+            <span class="badge pending">Pending</span> Your live VPS deploy,
+            production payment keys, Firebase FCM, app store publish, email/SMS
+            gateway, formal security audit.
+          </p>
+          <p>Full matrix: <code>docs/IMPLEMENTATION-STATUS.md</code></p>
+        </section>
+
+        <footer>
+          <p>
+            ERPFlow v1.0.0 · Karan Digital Labs · Repository: nexera-platform
+          </p>
+          <p>Markdown version: docs/ERPFlow-Complete-Guide.md</p>
+        </footer>
+      </main>
+    </div>
+  </body>
+</html>

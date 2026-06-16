@@ -1,0 +1,13 @@
+/var/log/erpflow/*.log {
+    daily
+    rotate 14
+    compress
+    delaycompress
+    missingok
+    notifempty
+    create 0640 root adm
+    sharedscripts
+    postrotate
+        docker compose -f /opt/erpflow/infrastructure/docker/docker-compose.prod.yml exec nginx nginx -s reload 2>/dev/null || true
+    endscript
+}

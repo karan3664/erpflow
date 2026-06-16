@@ -1,0 +1,41 @@
+{
+  "expo": {
+    "name": "ERPFlow Mobile",
+    "slug": "erpflow-mobile",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "scheme": "erpflow",
+    "userInterfaceStyle": "automatic",
+    "newArchEnabled": true,
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "io.erpflow.mobile"
+    },
+    "android": {
+      "package": "io.erpflow.mobile",
+      "adaptiveIcon": {
+        "backgroundColor": "#0f172a"
+      }
+    },
+    "plugins": [
+      "expo-router",
+      "expo-secure-store",
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "Allow ERPFlow to use your location for geo attendance."
+        }
+      ],
+      [
+        "expo-notifications",
+        {
+          "color": "#2563eb"
+        }
+      ],
+      "expo-local-authentication"
+    ],
+    "experiments": {
+      "typedRoutes": true
+    }
+  }
+}

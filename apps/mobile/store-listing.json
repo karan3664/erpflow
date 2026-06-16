@@ -1,0 +1,15 @@
+{
+  "ios": {
+    "subtitle": "ERP + CRM for field teams",
+    "description": "ERPFlow Mobile gives your team access to CRM, sales, inventory, HRMS attendance, and service tickets on the go. Geo check-in, offline sync, and push notifications included.",
+    "keywords": ["ERP", "CRM", "inventory", "HRMS", "attendance"],
+    "marketingUrl": "https://app.erpflow.io",
+    "supportUrl": "https://erpflow.io/support"
+  },
+  "android": {
+    "shortDescription": "Mobile ERP + CRM for Indian businesses",
+    "fullDescription": "ERPFlow Mobile — manage leads, orders, stock, attendance, and service tickets from anywhere. Built for multi-branch teams with offline support.",
+    "category": "BUSINESS"
+  },
+  "releaseNotes": "v1.0.0 — Initial App Store release with auth, dashboard, CRM, sales, inventory, HRMS, and service modules."
+}

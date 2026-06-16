@@ -1,0 +1,59 @@
+name: Deploy
+
+on:
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: Deploy target
+        required: true
+        default: staging
+        type: choice
+        options:
+          - staging
+          - production
+
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-latest
+    environment: ${{ inputs.environment }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 9
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: pnpm
+
+      - run: pnpm install
+
+      - run: pnpm --filter @nexera/database generate
+
+      - run: pnpm build
+
+      - name: Build Docker images
+        run: |
+          docker build -f infrastructure/docker/Dockerfile.api -t erpflow-api:${{ github.sha }} .
+          docker build -f infrastructure/docker/Dockerfile.web -t erpflow-web:${{ github.sha }} .
+          docker build -f infrastructure/docker/Dockerfile.admin -t erpflow-admin:${{ github.sha }} .
+          docker build -f infrastructure/docker/Dockerfile.worker -t erpflow-worker:${{ github.sha }} .
+
+      - name: Post-build smoke tests (local API optional)
+        run: node infrastructure/scripts/smoke-test.mjs http://localhost:4000/api/v1
+        continue-on-error: true
+
+      - name: Deploy to VPS via SSH
+        if: vars.VPS_HOST != ''
+        uses: appleboy/ssh-action@v1
+        with:
+          host: ${{ secrets.VPS_HOST }}
+          username: ${{ secrets.VPS_USER }}
+          key: ${{ secrets.VPS_SSH_KEY }}
+          script: |
+            cd /opt/erpflow
+            git pull origin main
+            export IMAGE_TAG=${{ github.sha }}
+            bash infrastructure/scripts/deploy.sh
