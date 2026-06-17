@@ -15,6 +15,7 @@ This guide covers: local setup (Windows + Mac), using the product, selling SaaS,
 4. [Local Setup — Step by Step](#4-local-setup--step-by-step)
    - [4.1 Windows 10/11 — First-time setup](#41-windows-1011--first-time-setup-recommended-for-new-teammates)
    - [4.2 macOS / Linux](#42-macos--linux)
+   - [4.3 Windows without Docker](#43-windows-without-docker-no-virtualization)
 5. [Running All Services](#5-running-all-services)
 6. [Database & Seed Data](#6-database--seed-data)
 7. [Using the Product (Tenant Admin)](#7-using-the-product-tenant-admin)
@@ -223,6 +224,115 @@ You must see `postgres` and `redis` with status **Up (healthy)**.
 ```powershell
 pnpm docker:down
 ```
+
+#### Docker: Virtualization not detected
+
+If Docker Desktop shows:
+
+> **Virtualization support not detected**  
+> Engine stopped
+
+`pnpm docker:up` **will not work** until this is fixed. This is a **PC / BIOS** setting, not an ERPFlow bug.
+
+**Step A — Check if virtualization is off (PowerShell as Admin):**
+
+```powershell
+systeminfo
+```
+
+Look for **Hyper-V Requirements** → `A hypervisor has been detected` = good.  
+If it says virtualization is **not enabled in firmware** → go to BIOS (Step B).
+
+**Step B — Enable in BIOS/UEFI (most common fix)**
+
+1. **Restart** PC → press BIOS key during boot: **F2**, **F10**, **Del**, or **Esc** (Dell/HP/Lenovo vary).
+2. Find one of these menus (name varies by brand):
+   - **Intel:** `Intel Virtualization Technology (VT-x)` → **Enabled**
+   - **AMD:** `SVM Mode` or `AMD-V` → **Enabled**
+   - Sometimes under: _Advanced → CPU Configuration_ or _Security → Virtualization_
+3. **Save & Exit** (often F10).
+4. Boot Windows → open **Docker Desktop** → wait for **Engine running**.
+
+**Step C — Enable Windows features (Windows 10/11 Pro)**
+
+Open PowerShell **as Administrator**:
+
+```powershell
+dism.exe /online /enable-feature /featurename:VirtualMachinePlatform /all /norestart
+dism.exe /online /enable-feature /featurename:Microsoft-Hyper-V /all /norestart
+```
+
+Restart PC. Install/update [WSL2](https://learn.microsoft.com/en-us/windows/wsl/install):
+
+```powershell
+wsl --install
+```
+
+Restart again → Docker Desktop → Settings → General → **Use the WSL 2 based engine** ✅
+
+**Step D — Company laptop / IT lock**
+
+If BIOS is locked or virtualization is blocked by policy:
+
+- Contact **IT admin** — ask to enable **VT-x/AMD-V** and allow **Docker Desktop** or **WSL2**.
+- Without virtualization, Docker Desktop **cannot run** on that machine.
+
+**Step E — Verify Docker is healthy**
+
+```powershell
+docker info
+docker ps
+pnpm docker:up
+```
+
+Tray icon should say **Engine running** (not "Engine stopped").
+
+#### Docker: WSL not installed
+
+If Docker Desktop shows:
+
+> **WSL not installed**  
+> `wsl is not installed`
+
+Docker **needs WSL 2** on Windows 10/11. Fix:
+
+1. Open **PowerShell as Administrator** (right-click Start → Terminal (Admin)).
+2. Run:
+
+```powershell
+wsl --install
+```
+
+3. **Restart the PC** (required — do not skip).
+4. After reboot, open PowerShell (Admin) again and update WSL:
+
+```powershell
+wsl --update
+wsl --set-default-version 2
+```
+
+5. Open **Docker Desktop** → wait until **Engine running**.
+6. Docker Desktop → **Settings → General** → **Use the WSL 2 based engine** ✅
+7. Test:
+
+```powershell
+wsl --version
+docker info
+pnpm docker:up
+```
+
+**If `wsl --install` fails:** Enable Windows features (Admin PowerShell):
+
+```powershell
+dism.exe /online /enable-feature /featurename:Microsoft-Windows-Subsystem-Linux /all /norestart
+dism.exe /online /enable-feature /featurename:VirtualMachinePlatform /all /norestart
+```
+
+Restart → run `wsl --install` again.
+
+**Still blocked?** Use [§4.3 Windows without Docker](#43-windows-without-docker-no-virtualization) — install PostgreSQL only, skip Docker entirely.
+
+**Alternative (no Docker — advanced):** Install PostgreSQL 16 and Redis for Windows manually, point `DATABASE_URL` / `REDIS_URL` in `.env` to local installs. Not recommended for first setup — fix virtualization if possible.
 
 #### Step 5 — Create environment files
 
@@ -436,6 +546,94 @@ pnpm db:seed
 ```bash
 cd apps/api && pnpm run build
 ```
+
+---
+
+### 4.3 Windows without Docker (no virtualization)
+
+Use this if Docker Desktop shows **"Virtualization support not detected"** and IT cannot enable BIOS virtualization.
+
+| Component   | Docker setup | Without Docker                                   |
+| ----------- | ------------ | ------------------------------------------------ |
+| PostgreSQL  | Required     | **Required** — install natively                  |
+| Redis       | In Docker    | **Optional** — API runs without it for local dev |
+| Node + pnpm | Required     | Required                                         |
+
+#### Step 1 — Install PostgreSQL on Windows
+
+1. Download: https://www.postgresql.org/download/windows/ (PostgreSQL 16).
+2. Run installer — remember the **postgres superuser password** you set.
+3. Port: use **5432** (default) or **5433** (to match docs).
+4. Open **pgAdmin** or **SQL Shell (psql)** and run:
+
+```sql
+CREATE USER nexera WITH PASSWORD 'nexera';
+CREATE DATABASE nexera OWNER nexera;
+GRANT ALL PRIVILEGES ON DATABASE nexera TO nexera;
+```
+
+#### Step 2 — Skip Redis (simplest)
+
+In `apps/api/.env`, you can **comment out** or remove `REDIS_URL`:
+
+```env
+# REDIS_URL=redis://localhost:6380
+```
+
+Health check will show `redis: skipped` — **login, CRM, settings all work** for local dev.
+
+_(Optional: install [Memurai](https://www.memurai.com/) (Redis for Windows) on port 6379 and set `REDIS_URL=redis://localhost:6379`.)_
+
+#### Step 3 — Environment files
+
+`packages/database/.env` and `apps/api/.env`:
+
+```env
+# If Postgres on default port 5432:
+DATABASE_URL=postgresql://nexera:nexera@localhost:5432/nexera?schema=public
+
+# If you used port 5433:
+# DATABASE_URL=postgresql://nexera:nexera@localhost:5433/nexera?schema=public
+
+JWT_SECRET=dev-secret-change-in-production-min-32-chars
+JWT_REFRESH_SECRET=dev-refresh-secret-change-in-production
+JWT_EXPIRES_IN=8h
+PORT=4000
+STORAGE_DRIVER=local
+UPLOAD_DIR=./uploads
+```
+
+`apps/web/.env.local`:
+
+```env
+NEXT_PUBLIC_API_URL=http://localhost:4000/api/v1
+```
+
+#### Step 4 — Migrate & seed (no `pnpm docker:up`)
+
+```powershell
+cd D:\Projects\GitHub\ERPSolution
+pnpm install
+pnpm db:generate
+pnpm db:migrate
+pnpm db:seed
+cd apps\api
+pnpm run build
+pnpm dev
+```
+
+New terminal:
+
+```powershell
+cd D:\Projects\GitHub\ERPSolution\apps\web
+pnpm dev
+```
+
+#### Step 5 — Login
+
+Same as Docker path: http://localhost:3000/login — `pilot-textiles` / `admin@pilot-textiles.test` / `Pilot@123`
+
+> **Recommendation:** Docker is still easier when virtualization works. Use §4.3 only when Docker cannot run.
 
 ---
 
@@ -904,17 +1102,20 @@ pnpm load-test     # Concurrent health requests
 
 ### Windows-specific
 
-| Problem                                                 | Solution                                                                                         |
-| ------------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
-| `git is not recognized` / `CommandNotFoundException`    | Install Git — see [§4.1 Step 1](#step-1--install-software); restart PowerShell; `git --version`  |
-| `pnpm docker:up` fails — `postgres:16-alpine` 500 error | Docker not running or network blocked — see [§4.1 Step 4](#step-4--start-database--redis-docker) |
-| `pnpm : File cannot be loaded` (execution policy)       | Run PowerShell as Admin: `Set-ExecutionPolicy RemoteSigned -Scope CurrentUser`                   |
-| `docker` not recognized                                 | Install Docker Desktop; restart PC; open Docker Desktop first                                    |
-| Port 5433 / 6380 in use                                 | `docker ps` — stop old containers; or change ports in `docker-compose.yml`                       |
-| Login / register fails                                  | Start API: `cd apps\api && pnpm dev` — keep terminal open                                        |
-| Web opens but API errors                                | Check `apps\web\.env.local` → `NEXT_PUBLIC_API_URL=http://localhost:4000/api/v1`                 |
-| Slug rejected on register                               | Use only lowercase letters, numbers, hyphens (no `.com`)                                         |
-| Slow `pnpm install`                                     | Normal on first run; ensure stable internet                                                      |
+| Problem                                                 | Solution                                                                                                             |
+| ------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
+| `git is not recognized` / `CommandNotFoundException`    | Install Git — see [§4.1 Step 1](#step-1--install-software); restart PowerShell; `git --version`                      |
+| **Docker: "Virtualization support not detected"**       | Enable VT-x/AMD-V in BIOS + Windows features — see [§4.1 Docker virtualization](#docker-virtualization-not-detected) |
+| **Docker: "WSL not installed"**                         | Admin PowerShell: `wsl --install` → restart PC → `wsl --update` → open Docker Desktop                                |
+| Docker Desktop **Engine stopped**                       | Open Docker Desktop; fix WSL/virtualization first; then Restart from tray menu                                       |
+| `pnpm docker:up` fails — `postgres:16-alpine` 500 error | Docker not running or network blocked — see [§4.1 Step 4](#step-4--start-database--redis-docker)                     |
+| `pnpm : File cannot be loaded` (execution policy)       | Run PowerShell as Admin: `Set-ExecutionPolicy RemoteSigned -Scope CurrentUser`                                       |
+| `docker` not recognized                                 | Install Docker Desktop; restart PC; open Docker Desktop first                                                        |
+| Port 5433 / 6380 in use                                 | `docker ps` — stop old containers; or change ports in `docker-compose.yml`                                           |
+| Login / register fails                                  | Start API: `cd apps\api && pnpm dev` — keep terminal open                                                            |
+| Web opens but API errors                                | Check `apps\web\.env.local` → `NEXT_PUBLIC_API_URL=http://localhost:4000/api/v1`                                     |
+| Slug rejected on register                               | Use only lowercase letters, numbers, hyphens (no `.com`)                                                             |
+| Slow `pnpm install`                                     | Normal on first run; ensure stable internet                                                                          |
 
 ### All platforms
 
