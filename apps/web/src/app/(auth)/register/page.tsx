@@ -17,6 +17,8 @@ import {
 import { useDispatch } from "react-redux";
 import { setUser } from "@/store/auth.slice";
 import { setTenant, setModules } from "@/store/tenant.slice";
+import { ClientOnly } from "@/components/client-only";
+import { AuthFormSkeleton } from "@/components/auth-form-skeleton";
 
 interface Plan {
   code: string;
@@ -129,6 +131,7 @@ export default function RegisterPage() {
           </CardDescription>
         </CardHeader>
         <CardContent>
+          <ClientOnly fallback={<AuthFormSkeleton fields={6} />}>
           <form onSubmit={handleSubmit} className="space-y-4">
             <div className="space-y-2">
               <Label>Company Name</Label>

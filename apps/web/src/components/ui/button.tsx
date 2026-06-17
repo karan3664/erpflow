@@ -39,6 +39,7 @@ export interface ButtonProps
 const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
   ({ className, variant, size, ...props }, ref) => (
     <button
+      suppressHydrationWarning
       className={cn(buttonVariants({ variant, size, className }))}
       ref={ref}
       {...props}

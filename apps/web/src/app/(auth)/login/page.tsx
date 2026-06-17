@@ -17,6 +17,8 @@ import {
 import { useDispatch } from "react-redux";
 import { setUser } from "@/store/auth.slice";
 import { setTenant, setModules } from "@/store/tenant.slice";
+import { ClientOnly } from "@/components/client-only";
+import { AuthFormSkeleton } from "@/components/auth-form-skeleton";
 
 export default function LoginPage() {
   const router = useRouter();
@@ -88,58 +90,56 @@ export default function LoginPage() {
           <CardDescription>Sign in to your workspace</CardDescription>
         </CardHeader>
         <CardContent>
-          <form
-            onSubmit={handleSubmit}
-            className="space-y-4"
-            suppressHydrationWarning
-          >
-            <div className="space-y-2">
-              <Label htmlFor="tenant">Workspace</Label>
-              <Input
-                id="tenant"
-                name="tenant"
-                autoComplete="organization"
-                value={tenantSlug}
-                onChange={(e) => setTenantSlug(e.target.value)}
-                placeholder="your-company"
-                required
-              />
-            </div>
-            <div className="space-y-2">
-              <Label htmlFor="email">Email</Label>
-              <Input
-                id="email"
-                name="email"
-                type="email"
-                autoComplete="email"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                required
-              />
-            </div>
-            <div className="space-y-2">
-              <Label htmlFor="password">Password</Label>
-              <Input
-                id="password"
-                name="password"
-                type="password"
-                autoComplete="current-password"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                required
-              />
-            </div>
-            {error && <p className="text-sm text-destructive">{error}</p>}
-            <Button type="submit" className="w-full" disabled={loading}>
-              {loading ? "Signing in..." : "Sign In"}
-            </Button>
-            <p className="text-center text-sm text-muted-foreground">
-              New company?{" "}
-              <Link href="/register" className="text-primary hover:underline">
-                Register
-              </Link>
-            </p>
-          </form>
+          <ClientOnly fallback={<AuthFormSkeleton fields={3} />}>
+            <form onSubmit={handleSubmit} className="space-y-4">
+              <div className="space-y-2">
+                <Label htmlFor="tenant">Workspace</Label>
+                <Input
+                  id="tenant"
+                  name="tenant"
+                  autoComplete="organization"
+                  value={tenantSlug}
+                  onChange={(e) => setTenantSlug(e.target.value)}
+                  placeholder="your-company"
+                  required
+                />
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="email">Email</Label>
+                <Input
+                  id="email"
+                  name="email"
+                  type="email"
+                  autoComplete="email"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  required
+                />
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="password">Password</Label>
+                <Input
+                  id="password"
+                  name="password"
+                  type="password"
+                  autoComplete="current-password"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  required
+                />
+              </div>
+              {error && <p className="text-sm text-destructive">{error}</p>}
+              <Button type="submit" className="w-full" disabled={loading}>
+                {loading ? "Signing in..." : "Sign In"}
+              </Button>
+              <p className="text-center text-sm text-muted-foreground">
+                New company?{" "}
+                <Link href="/register" className="text-primary hover:underline">
+                  Register
+                </Link>
+              </p>
+            </form>
+          </ClientOnly>
         </CardContent>
       </Card>
     </div>
