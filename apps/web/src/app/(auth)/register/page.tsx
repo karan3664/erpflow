@@ -132,92 +132,93 @@ export default function RegisterPage() {
         </CardHeader>
         <CardContent>
           <ClientOnly fallback={<AuthFormSkeleton fields={6} />}>
-          <form onSubmit={handleSubmit} className="space-y-4">
-            <div className="space-y-2">
-              <Label>Company Name</Label>
-              <Input
-                value={form.companyName}
-                onChange={(e) => update("companyName", e.target.value)}
-                required
-              />
-            </div>
-            <div className="space-y-2">
-              <Label>Workspace URL</Label>
-              <Input
-                value={form.slug}
-                onChange={(e) => update("slug", sanitizeSlug(e.target.value))}
-                placeholder="acme-corp"
-                pattern="[a-z0-9-]+"
-                title="Lowercase letters, numbers, and hyphens only"
-                required
-              />
-              <p className="text-xs text-muted-foreground">
-                Letters, numbers, and hyphens only (e.g. karandigitallabs)
+            <form onSubmit={handleSubmit} className="space-y-4">
+              <div className="space-y-2">
+                <Label>Company Name</Label>
+                <Input
+                  value={form.companyName}
+                  onChange={(e) => update("companyName", e.target.value)}
+                  required
+                />
+              </div>
+              <div className="space-y-2">
+                <Label>Workspace URL</Label>
+                <Input
+                  value={form.slug}
+                  onChange={(e) => update("slug", sanitizeSlug(e.target.value))}
+                  placeholder="acme-corp"
+                  pattern="[a-z0-9-]+"
+                  title="Lowercase letters, numbers, and hyphens only"
+                  required
+                />
+                <p className="text-xs text-muted-foreground">
+                  Letters, numbers, and hyphens only (e.g. karandigitallabs)
+                </p>
+              </div>
+              <div className="grid grid-cols-2 gap-4">
+                <div className="space-y-2">
+                  <Label>First Name</Label>
+                  <Input
+                    value={form.firstName}
+                    onChange={(e) => update("firstName", e.target.value)}
+                    required
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label>Last Name</Label>
+                  <Input
+                    value={form.lastName}
+                    onChange={(e) => update("lastName", e.target.value)}
+                    required
+                  />
+                </div>
+              </div>
+              <div className="space-y-2">
+                <Label>Email</Label>
+                <Input
+                  type="email"
+                  value={form.email}
+                  onChange={(e) => update("email", e.target.value)}
+                  required
+                />
+              </div>
+              <div className="space-y-2">
+                <Label>Password</Label>
+                <Input
+                  type="password"
+                  value={form.password}
+                  onChange={(e) => update("password", e.target.value)}
+                  minLength={8}
+                  required
+                />
+              </div>
+              <div className="space-y-2">
+                <Label>Plan</Label>
+                <select
+                  className="w-full h-10 rounded-md border px-3 bg-background"
+                  value={form.planCode}
+                  onChange={(e) => update("planCode", e.target.value)}
+                >
+                  {plans.map((p) => (
+                    <option key={p.code} value={p.code}>
+                      {p.name} ({p.billingCycle})
+                    </option>
+                  ))}
+                  {!plans.length && <option value="trial">Free Trial</option>}
+                </select>
+              </div>
+              {error && <p className="text-sm text-destructive">{error}</p>}
+              <Button type="submit" className="w-full" disabled={loading}>
+                {loading ? "Creating..." : "Create Workspace"}
+              </Button>
+              <p className="text-center text-sm text-muted-foreground">
+                Already have an account?{" "}
+                <Link href="/login" className="text-primary hover:underline">
+                  Sign in
+                </Link>
               </p>
-            </div>
-            <div className="grid grid-cols-2 gap-4">
-              <div className="space-y-2">
-                <Label>First Name</Label>
-                <Input
-                  value={form.firstName}
-                  onChange={(e) => update("firstName", e.target.value)}
-                  required
-                />
-              </div>
-              <div className="space-y-2">
-                <Label>Last Name</Label>
-                <Input
-                  value={form.lastName}
-                  onChange={(e) => update("lastName", e.target.value)}
-                  required
-                />
-              </div>
-            </div>
-            <div className="space-y-2">
-              <Label>Email</Label>
-              <Input
-                type="email"
-                value={form.email}
-                onChange={(e) => update("email", e.target.value)}
-                required
-              />
-            </div>
-            <div className="space-y-2">
-              <Label>Password</Label>
-              <Input
-                type="password"
-                value={form.password}
-                onChange={(e) => update("password", e.target.value)}
-                minLength={8}
-                required
-              />
-            </div>
-            <div className="space-y-2">
-              <Label>Plan</Label>
-              <select
-                className="w-full h-10 rounded-md border px-3 bg-background"
-                value={form.planCode}
-                onChange={(e) => update("planCode", e.target.value)}
-              >
-                {plans.map((p) => (
-                  <option key={p.code} value={p.code}>
-                    {p.name} ({p.billingCycle})
-                  </option>
-                ))}
-                {!plans.length && <option value="trial">Free Trial</option>}
-              </select>
-            </div>
-            {error && <p className="text-sm text-destructive">{error}</p>}
-            <Button type="submit" className="w-full" disabled={loading}>
-              {loading ? "Creating..." : "Create Workspace"}
-            </Button>
-            <p className="text-center text-sm text-muted-foreground">
-              Already have an account?{" "}
-              <Link href="/login" className="text-primary hover:underline">
-                Sign in
-              </Link>
-            </p>
-          </form>
+            </form>
+          </ClientOnly>
         </CardContent>
       </Card>
     </div>
