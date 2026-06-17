@@ -1,15 +1,24 @@
-import { Controller, Get, Post, Body, UseGuards } from "@nestjs/common";
-import { ApiTags, ApiBearerAuth } from "@nestjs/swagger";
+import {
+  Body,
+  Controller,
+  Get,
+  Param,
+  Patch,
+  Post,
+  UseGuards,
+} from "@nestjs/common";
+import { ApiBearerAuth, ApiTags } from "@nestjs/swagger";
+import { UserStatus } from "@prisma/client";
 import { PrismaService } from "../../prisma/prisma.service";
 import { JwtAuthGuard } from "../../common/guards/auth.guard";
 import { RbacGuard } from "../../common/guards/rbac.guard";
 import { Permissions } from "../../common/decorators/permissions.decorator";
 import {
-  TenantId,
   CurrentUser,
+  TenantId,
 } from "../../common/decorators/current-user.decorator";
 import { SubscriptionService } from "../subscription/subscription.service";
-import * as bcrypt from "bcrypt";
+import { UsersService } from "./users.service";
 
 @ApiTags("Users")
 @Controller({ path: "users", version: "1" })
@@ -19,6 +28,7 @@ export class UsersController {
   constructor(
     private readonly prisma: PrismaService,
     private readonly subscriptionService: SubscriptionService,
+    private readonly usersService: UsersService,
   ) {}
 
   @Get()
@@ -33,7 +43,7 @@ export class UsersController {
 
   @Post("invite")
   @Permissions("admin:write:users")
-  async invite(
+  invite(
     @TenantId() tenantId: string,
     @Body()
     body: {
@@ -41,21 +51,20 @@ export class UsersController {
       firstName: string;
       lastName: string;
       roleId: string;
-      password: string;
+      password?: string;
     },
   ) {
-    await this.subscriptionService.checkUserLimit(tenantId!);
-    const passwordHash = await bcrypt.hash(body.password, 12);
-    return this.prisma.user.create({
-      data: {
-        tenantId: tenantId!,
-        email: body.email,
-        firstName: body.firstName,
-        lastName: body.lastName,
-        roleId: body.roleId,
-        passwordHash,
-      },
-    });
+    return this.usersService.invite(tenantId!, body);
+  }
+
+  @Patch(":id")
+  @Permissions("admin:write:users")
+  update(
+    @TenantId() tenantId: string,
+    @Param("id") id: string,
+    @Body() body: { roleId?: string; status?: UserStatus },
+  ) {
+    return this.usersService.update(tenantId!, id, body);
   }
 
   @Get("roles")
@@ -69,9 +78,28 @@ export class UsersController {
 
   @Get("me")
   async me(@CurrentUser() user: { userId: string }) {
-    return this.prisma.user.findUnique({
+    const dbUser = await this.prisma.user.findUnique({
       where: { id: user.userId },
-      include: { role: true, tenant: { include: { branding: true } } },
+      include: {
+        role: {
+          include: { rolePermissions: { include: { permission: true } } },
+        },
+        tenant: { include: { branding: true } },
+      },
     });
+    if (!dbUser) return null;
+
+    const subscription = await this.subscriptionService.getActiveSubscription(
+      dbUser.tenantId,
+    );
+    const permissions = dbUser.role.rolePermissions.map(
+      (rp) => rp.permission.slug,
+    );
+
+    return {
+      ...dbUser,
+      permissions,
+      modules: subscription?.modules.map((m) => m.module.code) ?? [],
+    };
   }
 }

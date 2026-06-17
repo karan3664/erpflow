@@ -7,6 +7,16 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { apiClient } from "@/lib/api-client";
+import { DataTable, formatCurrency, formatDate } from "@/components/data-table";
+
+interface Quote {
+  id: string;
+  quoteNumber: string;
+  status: string;
+  total: string | number;
+  customer?: { name: string };
+  createdAt: string;
+}
 
 export default function QuotationsPage() {
   const [customers, setCustomers] = useState<{ id: string; name: string }[]>(
@@ -15,7 +25,7 @@ export default function QuotationsPage() {
   const [products, setProducts] = useState<
     { id: string; name: string; unitPrice: string }[]
   >([]);
-  const [quotes, setQuotes] = useState<unknown[]>([]);
+  const [quotes, setQuotes] = useState<Quote[]>([]);
   const [customerId, setCustomerId] = useState("");
   const [productId, setProductId] = useState("");
   const [qty, setQty] = useState("1");
@@ -30,7 +40,7 @@ export default function QuotationsPage() {
     ]);
     setCustomers(c);
     setProducts(p);
-    setQuotes(q as unknown[]);
+    setQuotes(q as Quote[]);
     if (c.length && !customerId) setCustomerId(c[0].id);
     if (p.length && !productId) setProductId(p[0].id);
   }
@@ -108,9 +118,30 @@ export default function QuotationsPage() {
             <CardTitle>All Quotations</CardTitle>
           </CardHeader>
           <CardContent>
-            <pre className="text-xs overflow-auto">
-              {JSON.stringify(quotes, null, 2)}
-            </pre>
+            <DataTable
+              data={quotes}
+              getRowKey={(q) => q.id}
+              emptyMessage="No quotations yet. Create one above."
+              columns={[
+                { key: "quoteNumber", header: "Quote #" },
+                {
+                  key: "customer",
+                  header: "Customer",
+                  render: (q) => q.customer?.name ?? "—",
+                },
+                { key: "status", header: "Status" },
+                {
+                  key: "total",
+                  header: "Total",
+                  render: (q) => formatCurrency(q.total),
+                },
+                {
+                  key: "createdAt",
+                  header: "Date",
+                  render: (q) => formatDate(q.createdAt),
+                },
+              ]}
+            />
           </CardContent>
         </Card>
       </div>

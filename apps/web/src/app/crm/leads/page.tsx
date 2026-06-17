@@ -37,9 +37,21 @@ export default function CrmLeadsPage() {
 
   async function handleCreate(e: React.FormEvent) {
     e.preventDefault();
-    await apiClient.post("/crm/leads", { ...form, source: "WEB" });
-    setForm({ firstName: "", lastName: "", email: "", phone: "", company: "" });
-    await load();
+    try {
+      await apiClient.post("/crm/leads", { ...form, source: "WEB" });
+      setForm({
+        firstName: "",
+        lastName: "",
+        email: "",
+        phone: "",
+        company: "",
+      });
+      await load();
+    } catch {
+      alert(
+        "Could not create lead. Please sign in again if your session expired.",
+      );
+    }
   }
 
   return (

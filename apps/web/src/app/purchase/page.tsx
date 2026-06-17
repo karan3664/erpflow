@@ -7,13 +7,32 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { apiClient } from "@/lib/api-client";
+import { DataTable, formatDate } from "@/components/data-table";
+
+interface Vendor {
+  id: string;
+  name: string;
+  code: string;
+  email: string | null;
+  phone: string | null;
+  isActive: boolean;
+}
+
+interface PurchaseOrder {
+  id: string;
+  poNumber: string;
+  status: string;
+  total: string | number;
+  vendor?: { name: string };
+  createdAt: string;
+}
 
 export default function PurchasePage() {
   const [dashboard, setDashboard] = useState<Record<string, number> | null>(
     null,
   );
-  const [vendors, setVendors] = useState<unknown[]>([]);
-  const [orders, setOrders] = useState<unknown[]>([]);
+  const [vendors, setVendors] = useState<Vendor[]>([]);
+  const [orders, setOrders] = useState<PurchaseOrder[]>([]);
   const [form, setForm] = useState({ name: "", code: "", email: "" });
 
   async function load() {
@@ -23,8 +42,8 @@ export default function PurchasePage() {
       apiClient.get("/purchase/orders"),
     ]);
     setDashboard(d);
-    setVendors(v as unknown[]);
-    setOrders(o as unknown[]);
+    setVendors(v as Vendor[]);
+    setOrders(o as PurchaseOrder[]);
   }
 
   useEffect(() => {
@@ -119,9 +138,35 @@ export default function PurchasePage() {
               <CardTitle>Vendors</CardTitle>
             </CardHeader>
             <CardContent>
-              <pre className="text-xs overflow-auto max-h-64">
-                {JSON.stringify(vendors, null, 2)}
-              </pre>
+              <DataTable
+                data={vendors}
+                getRowKey={(v) => v.id}
+                emptyMessage="No vendors yet. Add your first vendor above."
+                columns={[
+                  { key: "name", header: "Name" },
+                  { key: "code", header: "Code" },
+                  {
+                    key: "email",
+                    header: "Email",
+                    render: (v) => v.email ?? "—",
+                  },
+                  {
+                    key: "isActive",
+                    header: "Status",
+                    render: (v) => (
+                      <span
+                        className={
+                          v.isActive
+                            ? "text-green-600"
+                            : "text-muted-foreground"
+                        }
+                      >
+                        {v.isActive ? "Active" : "Inactive"}
+                      </span>
+                    ),
+                  },
+                ]}
+              />
             </CardContent>
           </Card>
           <Card>
@@ -129,9 +174,31 @@ export default function PurchasePage() {
               <CardTitle>Purchase Orders</CardTitle>
             </CardHeader>
             <CardContent>
-              <pre className="text-xs overflow-auto max-h-64">
-                {JSON.stringify(orders, null, 2)}
-              </pre>
+              <DataTable
+                data={orders}
+                getRowKey={(o) => o.id}
+                emptyMessage="No purchase orders yet."
+                columns={[
+                  { key: "poNumber", header: "PO #" },
+                  {
+                    key: "vendor",
+                    header: "Vendor",
+                    render: (o) => o.vendor?.name ?? "—",
+                  },
+                  { key: "status", header: "Status" },
+                  {
+                    key: "total",
+                    header: "Total",
+                    render: (o) =>
+                      `₹${Number(o.total).toLocaleString("en-IN")}`,
+                  },
+                  {
+                    key: "createdAt",
+                    header: "Date",
+                    render: (o) => formatDate(o.createdAt),
+                  },
+                ]}
+              />
             </CardContent>
           </Card>
         </div>

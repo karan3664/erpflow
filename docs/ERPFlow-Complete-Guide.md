@@ -239,11 +239,25 @@ Pilot slugs: `pilot-textiles`, `pilot-auto`, `pilot-foods`
 
 ### 7.3 Settings
 
-- **Users** — `/settings/users`
-- **Branches** — `/settings/branches`
-- **Billing** — `/settings/billing` (Stripe / Razorpay upgrade)
-- **White label** — `/settings/branding`
-- **API keys** — `/settings/api`
+| Page         | Path                 | Features                                                      |
+| ------------ | -------------------- | ------------------------------------------------------------- |
+| **Users**    | `/settings/users`    | Invite team, role assign, activate/deactivate, workspace slug |
+| **Roles**    | `/settings/roles`    | Custom roles, module permissions, sidebar visibility          |
+| **Branches** | `/settings/branches` | Branches + departments                                        |
+| **Billing**  | `/settings/billing`  | Plan, limits, modules list, Stripe/Razorpay upgrade           |
+| **Branding** | `/settings/branding` | Logo, colors, custom domain DNS + verify                      |
+| **API**      | `/settings/api`      | API keys, webhooks, usage                                     |
+
+See [ADDONS-v1.1.md](ADDONS-v1.1.md) for RBAC and role-module linking details.
+
+### 7.4 Who sees which modules?
+
+Two checks apply:
+
+1. **Subscription plan** — tenant must have the module (Billing page shows list).
+2. **User role** — role must include read permissions for that module (Roles page).
+
+Sidebar and direct URLs respect both. Client Admin has full access (`*` permission).
 
 ---
 

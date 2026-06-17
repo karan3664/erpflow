@@ -21,8 +21,15 @@ type Payment = {
   createdAt: string;
 };
 
+type Sub = {
+  status?: string;
+  trialEndsAt?: string;
+  plan?: { name?: string; maxUsers?: number; maxBranches?: number };
+  modules?: { module: { code: string; name: string } }[];
+};
+
 export default function BillingPage() {
-  const [sub, setSub] = useState<Record<string, unknown> | null>(null);
+  const [sub, setSub] = useState<Sub | null>(null);
   const [plans, setPlans] = useState<Plan[]>([]);
   const [payments, setPayments] = useState<Payment[]>([]);
   const [checkoutMsg, setCheckoutMsg] = useState("");
@@ -33,7 +40,7 @@ export default function BillingPage() {
       apiClient.get<Plan[]>("/subscription/plans"),
       apiClient.get<Payment[]>("/billing/payments").catch(() => []),
     ]);
-    setSub(s as Record<string, unknown>);
+    setSub(s as Sub);
     setPlans(p.filter((pl) => pl.billingCycle !== "TRIAL"));
     setPayments(pay as Payment[]);
   }
@@ -80,25 +87,44 @@ export default function BillingPage() {
             {sub ? (
               <dl className="grid grid-cols-2 gap-2 text-sm">
                 <dt className="text-muted-foreground">Status</dt>
-                <dd>{String((sub as { status?: string }).status ?? "—")}</dd>
+                <dd>{sub.status ?? "—"}</dd>
                 <dt className="text-muted-foreground">Plan</dt>
-                <dd>
-                  {String(
-                    (sub as { plan?: { name?: string } }).plan?.name ?? "—",
-                  )}
-                </dd>
+                <dd>{sub.plan?.name ?? "—"}</dd>
                 <dt className="text-muted-foreground">Trial ends</dt>
-                <dd>
-                  {String(
-                    (sub as { trialEndsAt?: string }).trialEndsAt ?? "—",
-                  ).slice(0, 10)}
-                </dd>
+                <dd>{String(sub.trialEndsAt ?? "—").slice(0, 10)}</dd>
+                <dt className="text-muted-foreground">User limit</dt>
+                <dd>{sub.plan?.maxUsers ?? "—"}</dd>
+                <dt className="text-muted-foreground">Branch limit</dt>
+                <dd>{sub.plan?.maxBranches ?? "—"}</dd>
               </dl>
             ) : (
               <p className="text-muted-foreground">Loading...</p>
             )}
           </CardContent>
         </Card>
+        {sub?.modules && sub.modules.length > 0 && (
+          <Card>
+            <CardHeader>
+              <CardTitle>Modules in your plan</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <p className="text-sm text-muted-foreground mb-3">
+                These modules are enabled for your tenant. Role permissions
+                control which users see them in the sidebar.
+              </p>
+              <div className="flex flex-wrap gap-2">
+                {sub.modules.map((m) => (
+                  <span
+                    key={m.module.code}
+                    className="text-xs bg-primary/10 text-primary px-2.5 py-1 rounded-full"
+                  >
+                    {m.module.name}
+                  </span>
+                ))}
+              </div>
+            </CardContent>
+          </Card>
+        )}
         <Card>
           <CardHeader>
             <CardTitle>Upgrade Plan</CardTitle>

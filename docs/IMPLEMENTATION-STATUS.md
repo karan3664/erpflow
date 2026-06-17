@@ -1,8 +1,28 @@
 # ERPFlow — Implementation Status (All 8 Phases)
 
 **Project:** `nexera-platform` (ERPFlow SaaS)  
-**Version:** 1.0.0  
-**Last verified:** June 2026 — **115/115** integration tests passing (`pnpm test:phase1` … `test:phase8`)
+**Version:** 1.1.0  
+**Last verified:** June 2026 — **115/115** phase integration tests (`pnpm test:phase1` … `test:phase8`); v1.1 settings/RBAC UI documented in [ADDONS-v1.1.md](ADDONS-v1.1.md)
+
+---
+
+## v1.1 Add-ons (June 2026) ✅
+
+| Item                                                | Status     |
+| --------------------------------------------------- | ---------- |
+| Custom role builder UI + API (`/settings/roles`)    | ✅         |
+| Sidebar filtered by subscription + role permissions | ✅         |
+| User invite with password / auto-generate           | ✅         |
+| User role change + activate/deactivate              | ✅         |
+| Branding: DNS table, verify domain, remove domain   | ✅         |
+| API settings: keys rotate/revoke, webhooks + test   | ✅         |
+| Branches: departments UI                            | ✅         |
+| Billing: plan modules + limits display              | ✅         |
+| Onboarding team step creates real user              | ✅         |
+| DataTable on module list pages                      | ✅         |
+| Per-module à la carte plan picker                   | ⏳ Roadmap |
+| SMTP email invites                                  | ⏳ Roadmap |
+| Real DNS validation on domain verify                | ⏳ Roadmap |
 
 ---
 

@@ -17,7 +17,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/version-1.0.0-blue" alt="Version" />
+  <img src="https://img.shields.io/badge/version-1.1.0-blue" alt="Version" />
   <img src="https://img.shields.io/badge/node-%3E%3D20-green" alt="Node 20+" />
   <img src="https://img.shields.io/badge/tests-115%2F115-brightgreen" alt="Tests" />
   <img src="https://img.shields.io/badge/license-Proprietary-lightgrey" alt="License" />
@@ -39,6 +39,19 @@
 ### Modules included
 
 CRM · Sales · Inventory · Purchase · Accounts · HRMS · Service · Manufacturing · Projects · Documents · Workflow · Analytics · Helpdesk · Mobile · API & Webhooks · White-label
+
+### v1.1 add-ons (June 2026)
+
+| Feature             | Path                 | Description                                    |
+| ------------------- | -------------------- | ---------------------------------------------- |
+| **Custom roles**    | `/settings/roles`    | Create roles, pick modules, sidebar visibility |
+| **RBAC sidebar**    | All modules          | Menu filtered by plan + role permissions       |
+| **Team management** | `/settings/users`    | Invite users, assign role, activate/deactivate |
+| **Domain verify**   | `/settings/branding` | DNS records, verify, remove custom domains     |
+| **API console**     | `/settings/api`      | Keys, webhooks, usage stats                    |
+| **Departments**     | `/settings/branches` | Branches + departments for scoped roles        |
+
+Full details: [docs/ADDONS-v1.1.md](docs/ADDONS-v1.1.md)
 
 ---
 
@@ -154,9 +167,16 @@ Other pilots: `pilot-auto`, `pilot-foods` (same password).
 
 ### Register a new workspace
 
-1. Go to **Create workspace** on the landing page.
+1. Go to **Create workspace** on the landing page (`/register`).
 2. Use a slug with **lowercase letters, numbers, and hyphens only** — e.g. `acme-corp` (not `acme.com`).
 3. Complete the onboarding wizard at `/onboarding`.
+
+### Add team members (existing workspace)
+
+1. Login as **Client Admin** (or user with Users permission).
+2. **Settings → Roles** — create a role and choose which modules appear in sidebar.
+3. **Settings → Users** — add email, name, role, password (or auto-generate).
+4. Share **workspace slug** + credentials; user signs in at `/login`.
 
 ---
 
@@ -181,6 +201,9 @@ pnpm test:phase8
 ```bash
 curl http://localhost:4000/api/v1/health
 # Expected: {"status":"ok", ...}
+
+# Full page + settings API smoke (login required — uses pilot tenant)
+node scripts/smoke-all-pages.mjs
 ```
 
 ### Database GUI
@@ -216,8 +239,9 @@ nexera-platform/
 | Document                                                 | Description                             |
 | -------------------------------------------------------- | --------------------------------------- |
 | [ERPFlow Complete Guide](docs/ERPFlow-Complete-Guide.md) | Full A–Z setup, deploy, billing, mobile |
+| [v1.1 Add-ons](docs/ADDONS-v1.1.md)                      | Roles, RBAC, settings UI, modules       |
 | [Implementation Status](docs/IMPLEMENTATION-STATUS.md)   | Phase-wise done vs pending              |
-| [User Guide](docs/user-guide.md)                         | End-user workflows                      |
+| [User Guide](docs/user-guide.md)                         | Tenant admin: users, roles, settings    |
 | [Admin Guide](docs/admin-guide.md)                       | Super Admin operations                  |
 | [Support Runbook](docs/support-runbook.md)               | Ops & incident response                 |
 
@@ -262,5 +286,5 @@ Proprietary — © Karan Digital Labs. All rights reserved.
 </p>
 
 <p align="center">
-  <sub>ERPFlow v1.0.0 · Multi-tenant ERP + CRM SaaS</sub>
+  <sub>ERPFlow v1.1.0 · Multi-tenant ERP + CRM SaaS</sub>
 </p>

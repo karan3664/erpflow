@@ -6,11 +6,30 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { apiClient } from "@/lib/api-client";
 import Link from "next/link";
+import { DataTable, formatCurrency, formatDate } from "@/components/data-table";
+
+interface SalesOrder {
+  id: string;
+  orderNumber: string;
+  status: string;
+  total: string | number;
+  customer?: { name: string };
+  createdAt: string;
+}
+
+interface SalesInvoice {
+  id: string;
+  invoiceNumber: string;
+  status: string;
+  total: string | number;
+  customer?: { name: string };
+  createdAt: string;
+}
 
 export default function SalesPage() {
   const [report, setReport] = useState<Record<string, unknown> | null>(null);
-  const [orders, setOrders] = useState<unknown[]>([]);
-  const [invoices, setInvoices] = useState<unknown[]>([]);
+  const [orders, setOrders] = useState<SalesOrder[]>([]);
+  const [invoices, setInvoices] = useState<SalesInvoice[]>([]);
 
   useEffect(() => {
     Promise.all([
@@ -20,8 +39,8 @@ export default function SalesPage() {
     ])
       .then(([r, o, i]) => {
         setReport(r as Record<string, unknown>);
-        setOrders(o as unknown[]);
-        setInvoices(i as unknown[]);
+        setOrders(o as SalesOrder[]);
+        setInvoices(i as SalesInvoice[]);
       })
       .catch(() => {});
   }, []);
@@ -77,9 +96,30 @@ export default function SalesPage() {
               <CardTitle>Recent Orders ({orders.length})</CardTitle>
             </CardHeader>
             <CardContent>
-              <pre className="text-xs overflow-auto max-h-64">
-                {JSON.stringify(orders.slice(0, 5), null, 2)}
-              </pre>
+              <DataTable
+                data={orders.slice(0, 10)}
+                getRowKey={(o) => o.id}
+                emptyMessage="No sales orders yet."
+                columns={[
+                  { key: "orderNumber", header: "Order #" },
+                  {
+                    key: "customer",
+                    header: "Customer",
+                    render: (o) => o.customer?.name ?? "—",
+                  },
+                  { key: "status", header: "Status" },
+                  {
+                    key: "total",
+                    header: "Total",
+                    render: (o) => formatCurrency(o.total),
+                  },
+                  {
+                    key: "createdAt",
+                    header: "Date",
+                    render: (o) => formatDate(o.createdAt),
+                  },
+                ]}
+              />
             </CardContent>
           </Card>
           <Card>
@@ -87,9 +127,30 @@ export default function SalesPage() {
               <CardTitle>Invoices ({invoices.length})</CardTitle>
             </CardHeader>
             <CardContent>
-              <pre className="text-xs overflow-auto max-h-64">
-                {JSON.stringify(invoices.slice(0, 5), null, 2)}
-              </pre>
+              <DataTable
+                data={invoices.slice(0, 10)}
+                getRowKey={(i) => i.id}
+                emptyMessage="No invoices yet."
+                columns={[
+                  { key: "invoiceNumber", header: "Invoice #" },
+                  {
+                    key: "customer",
+                    header: "Customer",
+                    render: (i) => i.customer?.name ?? "—",
+                  },
+                  { key: "status", header: "Status" },
+                  {
+                    key: "total",
+                    header: "Total",
+                    render: (i) => formatCurrency(i.total),
+                  },
+                  {
+                    key: "createdAt",
+                    header: "Date",
+                    render: (i) => formatDate(i.createdAt),
+                  },
+                ]}
+              />
             </CardContent>
           </Card>
         </div>

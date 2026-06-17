@@ -79,10 +79,22 @@ export class BrandingService {
       where: { id: domainId, tenantId },
     });
     if (!record) throw new NotFoundException("Domain not found");
+    if (record.status === "ACTIVE") {
+      return { ...record, message: "Domain is already active" };
+    }
     return this.prisma.tenantDomain.update({
       where: { id: record.id },
       data: { status: "ACTIVE" },
     });
+  }
+
+  async removeDomain(tenantId: string, domainId: string) {
+    const record = await this.prisma.tenantDomain.findFirst({
+      where: { id: domainId, tenantId },
+    });
+    if (!record) throw new NotFoundException("Domain not found");
+    await this.prisma.tenantDomain.delete({ where: { id: record.id } });
+    return { ok: true };
   }
 
   encryptField(plain: string): string {

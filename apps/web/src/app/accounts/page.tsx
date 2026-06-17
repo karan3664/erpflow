@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { AppShell } from "@/components/app-shell";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { apiClient } from "@/lib/api-client";
+import { StatList, formatCurrency } from "@/components/data-table";
 
 export default function AccountsPage() {
   const [trialBalance, setTrialBalance] = useState<unknown[]>([]);
@@ -59,9 +60,30 @@ export default function AccountsPage() {
                 <CardTitle>P&L</CardTitle>
               </CardHeader>
               <CardContent>
-                <pre className="text-xs">
-                  {JSON.stringify(reports.profitAndLoss, null, 2)}
-                </pre>
+                <StatList
+                  rows={[
+                    {
+                      label: "Income",
+                      value: formatCurrency(
+                        (reports.profitAndLoss as { income?: number })?.income,
+                      ),
+                    },
+                    {
+                      label: "Expenses",
+                      value: formatCurrency(
+                        (reports.profitAndLoss as { expenses?: number })
+                          ?.expenses,
+                      ),
+                    },
+                    {
+                      label: "Net Income",
+                      value: formatCurrency(
+                        (reports.profitAndLoss as { netIncome?: number })
+                          ?.netIncome,
+                      ),
+                    },
+                  ]}
+                />
               </CardContent>
             </Card>
             <Card>
@@ -69,9 +91,29 @@ export default function AccountsPage() {
                 <CardTitle>Balance Sheet</CardTitle>
               </CardHeader>
               <CardContent>
-                <pre className="text-xs">
-                  {JSON.stringify(reports.balanceSheet, null, 2)}
-                </pre>
+                <StatList
+                  rows={[
+                    {
+                      label: "Assets",
+                      value: formatCurrency(
+                        (reports.balanceSheet as { assets?: number })?.assets,
+                      ),
+                    },
+                    {
+                      label: "Liabilities",
+                      value: formatCurrency(
+                        (reports.balanceSheet as { liabilities?: number })
+                          ?.liabilities,
+                      ),
+                    },
+                    {
+                      label: "Equity",
+                      value: formatCurrency(
+                        (reports.balanceSheet as { equity?: number })?.equity,
+                      ),
+                    },
+                  ]}
+                />
               </CardContent>
             </Card>
             <Card>
@@ -79,9 +121,28 @@ export default function AccountsPage() {
                 <CardTitle>Cash Flow</CardTitle>
               </CardHeader>
               <CardContent>
-                <pre className="text-xs">
-                  {JSON.stringify(reports.cashFlow, null, 2)}
-                </pre>
+                <StatList
+                  rows={[
+                    {
+                      label: "Operating",
+                      value: formatCurrency(
+                        (reports.cashFlow as { operating?: number })?.operating,
+                      ),
+                    },
+                    {
+                      label: "Investing",
+                      value: formatCurrency(
+                        (reports.cashFlow as { investing?: number })?.investing,
+                      ),
+                    },
+                    {
+                      label: "Net Cash",
+                      value: formatCurrency(
+                        (reports.cashFlow as { net?: number })?.net,
+                      ),
+                    },
+                  ]}
+                />
               </CardContent>
             </Card>
           </div>

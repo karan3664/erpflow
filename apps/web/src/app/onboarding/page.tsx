@@ -32,6 +32,9 @@ export default function OnboardingPage() {
   const [companyName, setCompanyName] = useState("");
   const [branchName, setBranchName] = useState("Head Office");
   const [inviteEmail, setInviteEmail] = useState("");
+  const [inviteFirst, setInviteFirst] = useState("");
+  const [inviteLast, setInviteLast] = useState("");
+  const [teamMsg, setTeamMsg] = useState("");
   const [loading, setLoading] = useState(false);
 
   const currentStep = STEP_ORDER[stepIndex] ?? "profile";
@@ -160,8 +163,12 @@ export default function OnboardingPage() {
             )}
             {currentStep === "team" && (
               <>
+                <p className="text-sm text-muted-foreground">
+                  Add a colleague now or skip — you can always invite from{" "}
+                  <strong>Settings → Users</strong>.
+                </p>
                 <div>
-                  <Label>Invite teammate (optional)</Label>
+                  <Label>Email</Label>
                   <Input
                     type="email"
                     placeholder="colleague@company.com"
@@ -169,12 +176,58 @@ export default function OnboardingPage() {
                     onChange={(e) => setInviteEmail(e.target.value)}
                   />
                 </div>
-                <Button
-                  disabled={loading}
-                  onClick={() => completeStep({ email: inviteEmail || "skip" })}
-                >
-                  {inviteEmail ? "Send invite & continue" : "Skip for now"}
-                </Button>
+                <div className="grid grid-cols-2 gap-4">
+                  <div>
+                    <Label>First name</Label>
+                    <Input
+                      value={inviteFirst}
+                      onChange={(e) => setInviteFirst(e.target.value)}
+                    />
+                  </div>
+                  <div>
+                    <Label>Last name</Label>
+                    <Input
+                      value={inviteLast}
+                      onChange={(e) => setInviteLast(e.target.value)}
+                    />
+                  </div>
+                </div>
+                {teamMsg && <p className="text-sm text-green-600">{teamMsg}</p>}
+                <div className="flex gap-2">
+                  <Button
+                    disabled={loading}
+                    onClick={async () => {
+                      if (!inviteEmail) {
+                        await completeStep({ email: "skip" });
+                        return;
+                      }
+                      setLoading(true);
+                      try {
+                        const res = (await apiClient.patch(
+                          `/onboarding/steps/team`,
+                          {
+                            email: inviteEmail,
+                            firstName: inviteFirst,
+                            lastName: inviteLast,
+                          },
+                        )) as { temporaryPassword?: string };
+                        setTeamMsg(
+                          res && "temporaryPassword" in res
+                            ? `User created. Temp password: ${(res as { temporaryPassword: string }).temporaryPassword}`
+                            : "Teammate added.",
+                        );
+                        await load();
+                        setStepIndex((i) =>
+                          Math.min(i + 1, STEP_ORDER.length - 1),
+                        );
+                      } finally {
+                        setLoading(false);
+                      }
+                    }}
+                  >
+                    {inviteEmail ? "Add teammate & continue" : "Skip for now"}
+                  </Button>
+                </div>
               </>
             )}
             {currentStep === "modules" && (

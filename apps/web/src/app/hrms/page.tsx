@@ -7,13 +7,30 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { apiClient } from "@/lib/api-client";
+import { DataTable, formatDate } from "@/components/data-table";
+
+interface Employee {
+  id: string;
+  employeeCode: string;
+  firstName: string;
+  lastName: string;
+  email: string | null;
+  isActive: boolean;
+}
+
+interface AttendanceRecord {
+  id: string;
+  date: string;
+  status: string;
+  employee?: { firstName: string; lastName: string; employeeCode: string };
+}
 
 export default function HrmsPage() {
   const [dashboard, setDashboard] = useState<Record<string, number> | null>(
     null,
   );
-  const [employees, setEmployees] = useState<unknown[]>([]);
-  const [attendance, setAttendance] = useState<unknown[]>([]);
+  const [employees, setEmployees] = useState<Employee[]>([]);
+  const [attendance, setAttendance] = useState<AttendanceRecord[]>([]);
   const [form, setForm] = useState({
     employeeCode: "",
     firstName: "",
@@ -28,8 +45,8 @@ export default function HrmsPage() {
       apiClient.get("/hrms/attendance"),
     ]);
     setDashboard(d);
-    setEmployees(e as unknown[]);
-    setAttendance(a as unknown[]);
+    setEmployees(e as Employee[]);
+    setAttendance(a as AttendanceRecord[]);
   }
 
   useEffect(() => {
@@ -135,9 +152,29 @@ export default function HrmsPage() {
               <CardTitle>Employees</CardTitle>
             </CardHeader>
             <CardContent>
-              <pre className="text-xs overflow-auto max-h-64">
-                {JSON.stringify(employees, null, 2)}
-              </pre>
+              <DataTable
+                data={employees}
+                getRowKey={(e) => e.id}
+                emptyMessage="No employees yet."
+                columns={[
+                  { key: "employeeCode", header: "Code" },
+                  {
+                    key: "name",
+                    header: "Name",
+                    render: (e) => `${e.firstName} ${e.lastName}`,
+                  },
+                  {
+                    key: "email",
+                    header: "Email",
+                    render: (e) => e.email ?? "—",
+                  },
+                  {
+                    key: "isActive",
+                    header: "Status",
+                    render: (e) => (e.isActive ? "Active" : "Inactive"),
+                  },
+                ]}
+              />
             </CardContent>
           </Card>
           <Card>
@@ -145,9 +182,27 @@ export default function HrmsPage() {
               <CardTitle>Attendance</CardTitle>
             </CardHeader>
             <CardContent>
-              <pre className="text-xs overflow-auto max-h-64">
-                {JSON.stringify(attendance, null, 2)}
-              </pre>
+              <DataTable
+                data={attendance}
+                getRowKey={(a) => a.id}
+                emptyMessage="No attendance records yet."
+                columns={[
+                  {
+                    key: "employee",
+                    header: "Employee",
+                    render: (a) =>
+                      a.employee
+                        ? `${a.employee.firstName} ${a.employee.lastName}`
+                        : "—",
+                  },
+                  {
+                    key: "date",
+                    header: "Date",
+                    render: (a) => formatDate(a.date),
+                  },
+                  { key: "status", header: "Status" },
+                ]}
+              />
             </CardContent>
           </Card>
         </div>

@@ -1,6 +1,7 @@
 import { Injectable } from "@nestjs/common";
 import { Prisma } from "@prisma/client";
 import { PrismaService } from "../../prisma/prisma.service";
+import { UsersService } from "../users/users.service";
 
 export const ONBOARDING_STEPS = [
   "profile",
@@ -31,7 +32,10 @@ const DEFAULT_STATE: OnboardingState = {
 
 @Injectable()
 export class OnboardingService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly usersService: UsersService,
+  ) {}
 
   private parseSettings(settings: unknown): Record<string, unknown> {
     if (settings && typeof settings === "object" && !Array.isArray(settings)) {
@@ -127,8 +131,23 @@ export class OnboardingService {
       }
     }
 
-    if (step === "team" && data?.email) {
-      // Mark team step done when invite recorded (no email send in dev)
+    let temporaryPassword: string | undefined;
+
+    if (step === "team" && data?.email && data.email !== "skip") {
+      const employeeRole = await this.prisma.role.findFirst({
+        where: { tenantId, slug: "employee" },
+      });
+      if (employeeRole) {
+        const invited = await this.usersService.invite(tenantId, {
+          email: data.email as string,
+          firstName: (data.firstName as string) || "Team",
+          lastName: (data.lastName as string) || "Member",
+          roleId: (data.roleId as string) || employeeRole.id,
+        });
+        temporaryPassword = invited.temporaryPassword;
+      }
+      state.team = true;
+    } else if (step === "team") {
       state.team = true;
     }
 
@@ -143,7 +162,8 @@ export class OnboardingService {
       data: { settings: settings as Prisma.InputJsonValue },
     });
 
-    return this.getStatus(tenantId);
+    const status = await this.getStatus(tenantId);
+    return temporaryPassword ? { ...status, temporaryPassword } : status;
   }
 
   private stepLabel(step: OnboardingStep) {

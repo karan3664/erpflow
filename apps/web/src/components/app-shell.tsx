@@ -1,8 +1,15 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
+import { useEffect, useMemo } from "react";
+import { useDispatch } from "react-redux";
+import { NAV_ACCESS_RULES } from "@nexera/shared";
 import { useAuth } from "@/hooks/use-auth";
+import { useAccess } from "@/hooks/use-access";
+import { getValidAccessToken, apiClient } from "@/lib/api-client";
+import { setUser } from "@/store/auth.slice";
+import { setModules } from "@/store/tenant.slice";
 import { ThemeToggle } from "@/components/theme-toggle";
 import {
   LayoutDashboard,
@@ -25,9 +32,16 @@ import {
   LifeBuoy,
   Key,
   Palette,
+  Shield,
+  type LucideIcon,
 } from "lucide-react";
 
-const nav = [
+const NAV_UI: {
+  href: string;
+  label: string;
+  icon: LucideIcon;
+  indent?: boolean;
+}[] = [
   { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
   { href: "/crm", label: "CRM", icon: Target },
   { href: "/crm/leads", label: "Leads", icon: Target, indent: true },
@@ -54,12 +68,73 @@ const nav = [
   { href: "/settings/branding", label: "Branding", icon: Palette },
   { href: "/settings/api", label: "API", icon: Key },
   { href: "/settings/users", label: "Users", icon: Users },
+  { href: "/settings/roles", label: "Roles", icon: Shield },
   { href: "/settings/branches", label: "Branches", icon: Building2 },
 ];
 
+const ruleByHref = new Map(NAV_ACCESS_RULES.map((r) => [r.href, r]));
+
 export function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
+  const router = useRouter();
+  const dispatch = useDispatch();
   const { user } = useAuth();
+  const { canAccessRule, canAccessPath } = useAccess();
+
+  const visibleNav = useMemo(
+    () =>
+      NAV_UI.filter((item) => {
+        const rule = ruleByHref.get(item.href);
+        if (!rule) return true;
+        return canAccessRule(rule);
+      }),
+    [canAccessRule],
+  );
+
+  useEffect(() => {
+    getValidAccessToken().then((token) => {
+      if (!token) router.replace("/login");
+    });
+  }, [router]);
+
+  useEffect(() => {
+    getValidAccessToken().then(async (token) => {
+      if (!token) return;
+      try {
+        const me = (await apiClient.get("/users/me")) as {
+          id: string;
+          email: string;
+          role: {
+            slug: string;
+            rolePermissions: { permission: { slug: string } }[];
+          };
+          permissions?: string[];
+          modules?: string[];
+        };
+        const permissions =
+          me.permissions ??
+          me.role.rolePermissions.map((rp) => rp.permission.slug);
+        dispatch(
+          setUser({
+            id: me.id,
+            email: me.email,
+            role: me.role.slug,
+            permissions,
+          }),
+        );
+        if (me.modules) dispatch(setModules(me.modules));
+      } catch {
+        /* keep cached session */
+      }
+    });
+  }, [dispatch]);
+
+  useEffect(() => {
+    if (pathname === "/dashboard" || pathname === "/login") return;
+    if (!canAccessPath(pathname)) {
+      router.replace("/dashboard?denied=1");
+    }
+  }, [pathname, canAccessPath, router]);
 
   return (
     <div className="min-h-screen flex bg-background">
@@ -72,7 +147,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           <p className="text-xs text-white/60 mt-1">Enterprise SaaS</p>
         </div>
         <nav className="flex-1 p-4 space-y-1 overflow-y-auto">
-          {nav.map(({ href, label, icon: Icon, indent }) => {
+          {visibleNav.map(({ href, label, icon: Icon, indent }) => {
             const active =
               pathname === href ||
               (href !== "/dashboard" && pathname.startsWith(href + "/"));

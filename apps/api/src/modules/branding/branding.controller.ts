@@ -3,6 +3,7 @@ import {
   Get,
   Post,
   Patch,
+  Delete,
   Body,
   Param,
   UseGuards,
@@ -55,5 +56,11 @@ export class BrandingController {
   @Permissions("admin:write:settings")
   verify(@TenantId() tenantId: string, @Param("id") id: string) {
     return this.branding.verifyDomain(tenantId!, id);
+  }
+
+  @Delete("domains/:id")
+  @Permissions("admin:write:settings")
+  removeDomain(@TenantId() tenantId: string, @Param("id") id: string) {
+    return this.branding.removeDomain(tenantId!, id);
   }
 }

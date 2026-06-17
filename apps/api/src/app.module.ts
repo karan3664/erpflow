@@ -10,6 +10,7 @@ import { AuditModule } from "./modules/audit/audit.module";
 import { PlatformModule } from "./modules/platform/platform.module";
 import { HealthModule } from "./modules/health/health.module";
 import { UsersModule } from "./modules/users/users.module";
+import { RolesModule } from "./modules/roles/roles.module";
 import { BranchesModule } from "./modules/branches/branches.module";
 import { CrmModule } from "./modules/crm/crm.module";
 import { SalesModule } from "./modules/sales/sales.module";
@@ -47,6 +48,7 @@ import { TenantContextInterceptor } from "./common/tenant/tenant.interceptor";
     AuditModule,
     PlatformModule,
     UsersModule,
+    RolesModule,
     BranchesModule,
     CrmModule,
     SalesModule,
