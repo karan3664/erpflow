@@ -50,9 +50,14 @@ export default function SalesPage() {
       <div className="space-y-6">
         <div className="flex justify-between items-center">
           <h1 className="text-2xl font-bold">Sales</h1>
-          <Link href="/sales/quotations">
-            <Button>New Quotation</Button>
-          </Link>
+          <div className="flex gap-2">
+            <Link href="/sales/customers">
+              <Button variant="outline">Customers</Button>
+            </Link>
+            <Link href="/sales/quotations">
+              <Button>New Quotation</Button>
+            </Link>
+          </div>
         </div>
         {report && (
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4">

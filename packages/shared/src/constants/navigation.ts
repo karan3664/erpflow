@@ -53,6 +53,7 @@ export const NAV_ACCESS_RULES: NavAccessRule[] = [
   { href: "/crm/pipeline", moduleCode: "CRM", permissionModule: "crm" },
   { href: "/sales", moduleCode: "SALES", permissionModule: "sales" },
   { href: "/sales/quotations", moduleCode: "SALES", permissionModule: "sales" },
+  { href: "/sales/customers", moduleCode: "SALES", permissionModule: "sales" },
   {
     href: "/inventory",
     moduleCode: "INVENTORY",

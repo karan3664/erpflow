@@ -8,6 +8,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { apiClient } from "@/lib/api-client";
 import { DataTable, formatCurrency, formatDate } from "@/components/data-table";
+import Link from "next/link";
 
 interface Quote {
   id: string;
@@ -78,17 +79,30 @@ export default function QuotationsPage() {
           <CardContent className="grid grid-cols-2 gap-4">
             <div className="space-y-2">
               <Label>Customer</Label>
-              <select
-                className="w-full h-10 border rounded-md px-3"
-                value={customerId}
-                onChange={(e) => setCustomerId(e.target.value)}
-              >
-                {customers.map((c) => (
-                  <option key={c.id} value={c.id}>
-                    {c.name}
-                  </option>
-                ))}
-              </select>
+              {customers.length === 0 ? (
+                <p className="text-sm text-muted-foreground">
+                  No customers yet.{" "}
+                  <Link
+                    href="/sales/customers"
+                    className="text-primary hover:underline"
+                  >
+                    Add a customer
+                  </Link>{" "}
+                  first.
+                </p>
+              ) : (
+                <select
+                  className="w-full h-10 border rounded-md px-3"
+                  value={customerId}
+                  onChange={(e) => setCustomerId(e.target.value)}
+                >
+                  {customers.map((c) => (
+                    <option key={c.id} value={c.id}>
+                      {c.name}
+                    </option>
+                  ))}
+                </select>
+              )}
             </div>
             <div className="space-y-2">
               <Label>Product</Label>

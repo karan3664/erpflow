@@ -53,6 +53,12 @@ const NAV_UI: {
     icon: ShoppingCart,
     indent: true,
   },
+  {
+    href: "/sales/customers",
+    label: "Customers",
+    icon: ShoppingCart,
+    indent: true,
+  },
   { href: "/inventory", label: "Inventory", icon: Package },
   { href: "/purchase", label: "Purchase", icon: Truck },
   { href: "/accounts", label: "Accounts", icon: Calculator },
