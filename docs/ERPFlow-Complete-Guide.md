@@ -1,9 +1,9 @@
 # ERPFlow Complete Guide (A to Z)
 
 **Enterprise Multi-Tenant SaaS ERP + CRM**  
-Version 1.0.0 · Karan Digital Labs
+Version 1.1.0 · Karan Digital Labs
 
-This guide covers: local setup, using the product, selling SaaS, Hostinger VPS, production deploy, Firebase (push), mobile builds, billing, and operations.
+This guide covers: local setup (Windows + Mac), using the product, selling SaaS, Hostinger VPS, production deploy, Firebase (push), mobile builds, billing, and operations.
 
 ---
 
@@ -13,6 +13,8 @@ This guide covers: local setup, using the product, selling SaaS, Hostinger VPS, 
 2. [Architecture Overview](#2-architecture-overview)
 3. [Prerequisites](#3-prerequisites)
 4. [Local Setup — Step by Step](#4-local-setup--step-by-step)
+   - [4.1 Windows 10/11 — First-time setup](#41-windows-1011--first-time-setup-recommended-for-new-teammates)
+   - [4.2 macOS / Linux](#42-macos--linux)
 5. [Running All Services](#5-running-all-services)
 6. [Database & Seed Data](#6-database--seed-data)
 7. [Using the Product (Tenant Admin)](#7-using-the-product-tenant-admin)
@@ -80,33 +82,260 @@ ERPFlow is a multi-tenant SaaS platform for Indian SMBs:
 
 ## 3. Prerequisites
 
-| Tool                       | Version  |
-| -------------------------- | -------- |
-| Node.js                    | 20+      |
-| pnpm                       | 9+       |
-| Docker Desktop             | Latest   |
-| Git                        | Latest   |
-| (Mobile) Expo CLI / EAS    | Optional |
-| (Production) Hostinger VPS | 4GB+ RAM |
+| Tool                       | Version  | Windows notes                                |
+| -------------------------- | -------- | -------------------------------------------- |
+| Node.js                    | 20 LTS   | https://nodejs.org — tick “Add to PATH”      |
+| pnpm                       | 9+       | `npm install -g pnpm` after Node             |
+| Docker Desktop             | Latest   | **Required** for Postgres + Redis on Windows |
+| Git                        | Latest   | https://git-scm.com/download/win             |
+| (Mobile) Expo CLI / EAS    | Optional | Not needed for web/API demo                  |
+| (Production) Hostinger VPS | 4GB+ RAM | Only for deploy                              |
+
+### Windows — before you start
+
+1. **Docker Desktop** must show **Running** (whale icon in system tray).
+2. In Docker Desktop → **Settings → General** → enable **Use the WSL 2 based engine**.
+3. In Docker Desktop → **Settings → Resources** → allocate at least **4 GB RAM**.
+4. Use **PowerShell** or **Windows Terminal** (not old `cmd` unless you prefer it).
+5. If your company uses a **VPN or proxy**, Docker image pulls may fail — see [§4.1 Step 4](#step-4--start-database--redis-docker).
 
 ---
 
 ## 4. Local Setup — Step by Step
 
-### Step 1 — Clone the repository
+### 4.1 Windows 10/11 — First-time setup (recommended for new teammates)
+
+Follow these steps **in order** on a fresh Windows machine. Example folder: `D:\Projects\GitHub\ERPSolution` (your path can differ).
+
+#### Step 1 — Install software
+
+| #   | Install                                                           | Verify in PowerShell                         |
+| --- | ----------------------------------------------------------------- | -------------------------------------------- |
+| 1   | [Node.js 20 LTS](https://nodejs.org)                              | `node -v` → `v20.x.x`                        |
+| 2   | pnpm                                                              | `npm install -g pnpm` then `pnpm -v` → `9.x` |
+| 3   | [Git](https://git-scm.com/download/win)                           | `git -v`                                     |
+| 4   | [Docker Desktop](https://www.docker.com/products/docker-desktop/) | `docker -v` and Docker tray icon = Running   |
+
+> **Ignore this warning (safe):**  
+> `WARN The "pnpm" field in package.json is no longer read by pnpm` — it does not block setup.
+
+#### Step 2 — Clone the repository
+
+Open **PowerShell**:
+
+```powershell
+# Example: go to your projects folder
+cd D:\Projects\GitHub
+
+# Clone (use your team's repo URL)
+git clone https://github.com/karan3664/erpflow.git ERPSolution
+# OR Intuit: git clone git@github.intuit.com:kbrahmaxatr/erpflow.git ERPSolution
+
+cd ERPSolution
+```
+
+#### Step 3 — Install project dependencies
+
+```powershell
+pnpm install
+```
+
+Wait until it finishes (first time can take 2–5 minutes).
+
+#### Step 4 — Start database & Redis (Docker)
+
+```powershell
+pnpm docker:up
+```
+
+This runs: `docker compose -f infrastructure/docker/docker-compose.yml up -d`
+
+**Expected:** Postgres on `localhost:5433`, Redis on `localhost:6380`.
+
+**Verify containers are running:**
+
+```powershell
+docker ps
+```
+
+You should see `postgres` and `redis` containers with status **Up**.
+
+##### If you see: `unable to get image 'postgres:16-alpine' ... 500 Internal Server Error`
+
+This is a **Docker image pull** problem (not an ERPFlow code bug). Try in order:
+
+1. **Confirm Docker Desktop is running** (not just installed).
+2. **Restart Docker Desktop** → wait until “Engine running” → run `pnpm docker:up` again.
+3. **Pull images manually:**
+
+```powershell
+docker pull postgres:16-alpine
+docker pull redis:7-alpine
+pnpm docker:up
+```
+
+4. **Check internet / VPN** — disconnect VPN or configure Docker Desktop → Settings → Proxies.
+5. **Corporate network** — ask IT to allow `registry-1.docker.io` or use an approved Docker mirror.
+6. **Reset Docker** (last resort): Docker Desktop → Troubleshoot → Restart / Clean data, then pull again.
+
+If `docker pull postgres:16-alpine` works but `pnpm docker:up` still fails, run:
+
+```powershell
+docker compose -f infrastructure/docker/docker-compose.yml up -d
+```
+
+#### Step 5 — Create environment files
+
+Copy example env files (PowerShell):
+
+```powershell
+Copy-Item packages\database\.env.example packages\database\.env
+Copy-Item apps\api\.env.example apps\api\.env
+Copy-Item apps\web\.env.example apps\web\.env.local
+Copy-Item apps\admin\.env.example apps\admin\.env.local
+```
+
+**Minimum values** (already in `.env.example`; only change if ports differ):
+
+`packages/database/.env` and `apps/api/.env`:
+
+```env
+DATABASE_URL=postgresql://nexera:nexera@localhost:5433/nexera?schema=public
+REDIS_URL=redis://localhost:6380
+JWT_SECRET=dev-secret-change-in-production-min-32-chars
+JWT_REFRESH_SECRET=dev-refresh-secret-change-in-production
+JWT_EXPIRES_IN=8h
+PORT=4000
+STORAGE_DRIVER=local
+UPLOAD_DIR=./uploads
+```
+
+`apps/web/.env.local`:
+
+```env
+NEXT_PUBLIC_API_URL=http://localhost:4000/api/v1
+```
+
+`apps/admin/.env.local`:
+
+```env
+NEXT_PUBLIC_API_URL=http://localhost:4000/api/v1
+```
+
+#### Step 6 — Database migrate & seed
+
+```powershell
+pnpm db:generate
+pnpm db:migrate
+pnpm db:seed
+```
+
+**Expected:** “Done. Super Admin: admin@erpflow.io / SuperAdmin@123” and pilot tenants created.
+
+#### Step 7 — Build API (first time)
+
+```powershell
+cd apps\api
+pnpm run build
+cd ..\..
+```
+
+#### Step 8 — Run the app (3 terminals)
+
+Keep **Docker running**. Open **3 separate PowerShell windows**, all in the project folder (`ERPSolution`):
+
+**Terminal 1 — API (must stay open)**
+
+```powershell
+cd D:\Projects\GitHub\ERPSolution\apps\api
+pnpm dev
+```
+
+Wait for: `Nest application successfully started` on port **4000**.
+
+**Terminal 2 — Web app**
+
+```powershell
+cd D:\Projects\GitHub\ERPSolution\apps\web
+pnpm dev
+```
+
+If port 3000 is busy:
+
+```powershell
+pnpm dev --port 3002
+```
+
+**Terminal 3 — Super Admin (optional)**
+
+```powershell
+cd D:\Projects\GitHub\ERPSolution\apps\admin
+pnpm dev
+```
+
+#### Step 9 — Open in browser & login
+
+| What               | URL                                 |
+| ------------------ | ----------------------------------- |
+| Landing / Register | http://localhost:3000               |
+| Login              | http://localhost:3000/login         |
+| API health         | http://localhost:4000/api/v1/health |
+| Swagger            | http://localhost:4000/api/docs      |
+| Super Admin        | http://localhost:3001/login         |
+
+**Quick test (PowerShell):**
+
+```powershell
+curl http://localhost:4000/api/v1/health
+```
+
+**Demo login (pre-seeded):**
+
+| Field          | Value                       |
+| -------------- | --------------------------- |
+| Workspace slug | `pilot-textiles`            |
+| Email          | `admin@pilot-textiles.test` |
+| Password       | `Pilot@123`                 |
+
+**Super Admin:**
+
+| Email | `admin@erpflow.io` |
+| Password | `SuperAdmin@123` |
+
+#### Step 10 — Register your own workspace (optional)
+
+1. http://localhost:3000/register
+2. Slug: only `a-z`, `0-9`, `-` (e.g. `my-company` — **no dots**)
+3. Complete `/onboarding` wizard
+4. Add team: **Settings → Users** and **Settings → Roles**
+
+#### Windows setup checklist
+
+- [ ] Docker Desktop running, `docker ps` shows postgres + redis
+- [ ] `pnpm db:seed` completed without errors
+- [ ] API terminal running on port 4000
+- [ ] Web terminal running on port 3000 (or 3002)
+- [ ] Health URL returns `{"status":"ok",...}`
+- [ ] Login works with pilot or your registered workspace
+
+---
+
+### 4.2 macOS / Linux
+
+#### Step 1 — Clone the repository
 
 ```bash
-git clone <your-repo-url> nexera-platform
+git clone https://github.com/karan3664/erpflow.git nexera-platform
 cd nexera-platform
 ```
 
-### Step 2 — Install dependencies
+#### Step 2 — Install dependencies
 
 ```bash
 pnpm install
 ```
 
-### Step 3 — Start infrastructure (Postgres + Redis)
+#### Step 3 — Start infrastructure (Postgres + Redis)
 
 ```bash
 pnpm docker:up
@@ -115,7 +344,14 @@ pnpm docker:up
 - PostgreSQL: `localhost:5433` (user/pass/db: `nexera`)
 - Redis: `localhost:6380`
 
-### Step 4 — Environment variables
+#### Step 4 — Environment variables
+
+```bash
+cp packages/database/.env.example packages/database/.env
+cp apps/api/.env.example apps/api/.env
+cp apps/web/.env.example apps/web/.env.local
+cp apps/admin/.env.example apps/admin/.env.local
+```
 
 Create `packages/database/.env` (or root `.env`):
 
@@ -147,7 +383,7 @@ Create `apps/admin/.env.local`:
 NEXT_PUBLIC_API_URL=http://localhost:4000/api/v1
 ```
 
-### Step 5 — Database migrate & seed
+#### Step 5 — Database migrate & seed
 
 ```bash
 pnpm db:generate
@@ -155,7 +391,7 @@ pnpm db:migrate
 pnpm db:seed
 ```
 
-### Step 6 — Build API
+#### Step 6 — Build API
 
 ```bash
 cd apps/api && pnpm run build
@@ -165,18 +401,27 @@ cd apps/api && pnpm run build
 
 ## 5. Running All Services
 
-Open **separate terminals**:
+Open **separate terminals** (on Windows: 3 PowerShell windows).
 
 | Service | Command                                          | URL                            |
 | ------- | ------------------------------------------------ | ------------------------------ |
-| API     | `cd apps/api && node dist/main.js`               | http://localhost:4000/api/v1   |
+| API     | `cd apps/api && pnpm dev`                        | http://localhost:4000/api/v1   |
 | Swagger | —                                                | http://localhost:4000/api/docs |
 | Web     | `cd apps/web && pnpm dev`                        | http://localhost:3000          |
 | Admin   | `cd apps/admin && pnpm dev`                      | http://localhost:3001          |
 | Worker  | `cd apps/worker && pnpm run build && pnpm start` | (background health monitor)    |
 | Mobile  | `cd apps/mobile && pnpm dev`                     | Expo dev tools                 |
 
-**Or use Turbo (all dev servers):**
+> **Windows:** API **must** stay running in its own terminal. Closing it breaks login/register.
+
+**Port 3000 already in use?**
+
+```powershell
+cd apps\web
+pnpm dev --port 3002
+```
+
+**Or use Turbo (all dev servers — Mac/Linux or advanced):**
 
 ```bash
 pnpm dev
@@ -617,15 +862,31 @@ pnpm load-test     # Concurrent health requests
 
 ## 20. Troubleshooting
 
-| Problem                 | Solution                                            |
-| ----------------------- | --------------------------------------------------- |
-| API won't start         | Check Postgres on :5433, `DATABASE_URL`             |
-| 403 MODULE_NOT_ENTITLED | Plan doesn't include module; upgrade subscription   |
-| Register slug taken     | Choose different workspace slug                     |
-| Docker port conflict    | Postgres uses 5433 (not 5432)                       |
-| Web build type errors   | Run `pnpm install` (React types pinned in root)     |
-| Mobile can't reach API  | Use machine IP, not `localhost`, on physical device |
-| Billing mock only       | Set Stripe/Razorpay env vars for production         |
+### Windows-specific
+
+| Problem                                                 | Solution                                                                                         |
+| ------------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
+| `pnpm docker:up` fails — `postgres:16-alpine` 500 error | Docker not running or network blocked — see [§4.1 Step 4](#step-4--start-database--redis-docker) |
+| `pnpm : File cannot be loaded` (execution policy)       | Run PowerShell as Admin: `Set-ExecutionPolicy RemoteSigned -Scope CurrentUser`                   |
+| `docker` not recognized                                 | Install Docker Desktop; restart PC; open Docker Desktop first                                    |
+| Port 5433 / 6380 in use                                 | `docker ps` — stop old containers; or change ports in `docker-compose.yml`                       |
+| Login / register fails                                  | Start API: `cd apps\api && pnpm dev` — keep terminal open                                        |
+| Web opens but API errors                                | Check `apps\web\.env.local` → `NEXT_PUBLIC_API_URL=http://localhost:4000/api/v1`                 |
+| Slug rejected on register                               | Use only lowercase letters, numbers, hyphens (no `.com`)                                         |
+| Slow `pnpm install`                                     | Normal on first run; ensure stable internet                                                      |
+
+### All platforms
+
+| Problem                 | Solution                                             |
+| ----------------------- | ---------------------------------------------------- |
+| API won't start         | Check Postgres on :5433, `DATABASE_URL`              |
+| 403 MODULE_NOT_ENTITLED | Plan doesn't include module; upgrade subscription    |
+| Register slug taken     | Choose different workspace slug                      |
+| Docker port conflict    | Postgres uses 5433 (not 5432)                        |
+| Web build type errors   | Run `pnpm install` (React types pinned in root)      |
+| Mobile can't reach API  | Use machine IP, not `localhost`, on physical device  |
+| Billing mock only       | Set Stripe/Razorpay env vars for production          |
+| 401 / session expired   | Re-login; API `JWT_EXPIRES_IN=8h` in `apps/api/.env` |
 
 ---
 
@@ -642,6 +903,7 @@ See **[IMPLEMENTATION-STATUS.md](./IMPLEMENTATION-STATUS.md)** for the full matr
 
 | Document                                                           | Purpose                    |
 | ------------------------------------------------------------------ | -------------------------- |
+| [ADDONS-v1.1.md](./ADDONS-v1.1.md)                                 | Roles, settings UI, RBAC   |
 | [IMPLEMENTATION-STATUS.md](./IMPLEMENTATION-STATUS.md)             | Done vs pending            |
 | [user-guide.md](./user-guide.md)                                   | End-user quick start       |
 | [admin-guide.md](./admin-guide.md)                                 | Super Admin                |
