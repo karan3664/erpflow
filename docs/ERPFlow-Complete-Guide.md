@@ -113,11 +113,27 @@ Follow these steps **in order** on a fresh Windows machine. Example folder: `D:\
 | --- | ----------------------------------------------------------------- | -------------------------------------------- |
 | 1   | [Node.js 20 LTS](https://nodejs.org)                              | `node -v` → `v20.x.x`                        |
 | 2   | pnpm                                                              | `npm install -g pnpm` then `pnpm -v` → `9.x` |
-| 3   | [Git](https://git-scm.com/download/win)                           | `git -v`                                     |
+| 3   | [Git](https://git-scm.com/download/win)                           | `git --version` → `git version 2.x`          |
 | 4   | [Docker Desktop](https://www.docker.com/products/docker-desktop/) | `docker -v` and Docker tray icon = Running   |
 
 > **Ignore this warning (safe):**  
 > `WARN The "pnpm" field in package.json is no longer read by pnpm` — it does not block setup.
+
+**Install Git on Windows (if `git` is not recognized):**
+
+1. Download: https://git-scm.com/download/win → run installer.
+2. On the **“Adjusting your PATH environment”** screen, select  
+   **“Git from the command line and also from 3rd-party software”** (recommended).
+3. Finish install → **close PowerShell completely** → open a **new** PowerShell window.
+4. Verify: `git --version`
+
+If you still see `git is not recognized`:
+
+- Restart the PC once (PATH refresh).
+- Or add manually: **Settings → System → About → Advanced system settings → Environment Variables** → under **Path** add `C:\Program Files\Git\cmd`
+- Open **new** PowerShell and run `git --version` again.
+
+**Already have the folder but no Git?** You can download the repo as ZIP from GitHub → Extract to `D:\Projects\GitHub\ERPSolution` — but for `git pull` later you **must** install Git.
 
 #### Step 2 — Clone the repository
 
@@ -164,24 +180,48 @@ You should see `postgres` and `redis` containers with status **Up**.
 
 This is a **Docker image pull** problem (not an ERPFlow code bug). Try in order:
 
-1. **Confirm Docker Desktop is running** (not just installed).
+1. **Confirm Docker Desktop is running** (tray icon — not just installed).
 2. **Restart Docker Desktop** → wait until “Engine running” → run `pnpm docker:up` again.
-3. **Pull images manually:**
+3. **Use the helper script** (retries pull automatically):
+
+```powershell
+pnpm docker:up
+```
+
+4. **Pull images manually** if step 3 still fails:
 
 ```powershell
 docker pull postgres:16-alpine
 docker pull redis:7-alpine
-pnpm docker:up
+docker compose -f infrastructure/docker/docker-compose.yml up -d
 ```
 
-4. **Check internet / VPN** — disconnect VPN or configure Docker Desktop → Settings → Proxies.
-5. **Corporate network** — ask IT to allow `registry-1.docker.io` or use an approved Docker mirror.
-6. **Reset Docker** (last resort): Docker Desktop → Troubleshoot → Restart / Clean data, then pull again.
-
-If `docker pull postgres:16-alpine` works but `pnpm docker:up` still fails, run:
+5. **Check Docker works at all:**
 
 ```powershell
-docker compose -f infrastructure/docker/docker-compose.yml up -d
+docker info
+docker ps
+```
+
+If `docker info` fails → Docker Desktop not started or WSL2 missing.
+
+6. **Check internet / VPN** — disconnect VPN or set Docker Desktop → Settings → Proxies.
+7. **Corporate network** — ask IT to allow `registry-1.docker.io`.
+8. **Virtualization** — BIOS me Intel VT-x / AMD-V ON hona chahiye (Docker Desktop installer usually warns).
+9. **Reset Docker** (last resort): Docker Desktop → Troubleshoot → Restart / Clean data.
+
+**Verify success:**
+
+```powershell
+docker ps
+```
+
+You must see `postgres` and `redis` with status **Up (healthy)**.
+
+**Stop containers:**
+
+```powershell
+pnpm docker:down
 ```
 
 #### Step 5 — Create environment files
@@ -866,6 +906,7 @@ pnpm load-test     # Concurrent health requests
 
 | Problem                                                 | Solution                                                                                         |
 | ------------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
+| `git is not recognized` / `CommandNotFoundException`    | Install Git — see [§4.1 Step 1](#step-1--install-software); restart PowerShell; `git --version`  |
 | `pnpm docker:up` fails — `postgres:16-alpine` 500 error | Docker not running or network blocked — see [§4.1 Step 4](#step-4--start-database--redis-docker) |
 | `pnpm : File cannot be loaded` (execution policy)       | Run PowerShell as Admin: `Set-ExecutionPolicy RemoteSigned -Scope CurrentUser`                   |
 | `docker` not recognized                                 | Install Docker Desktop; restart PC; open Docker Desktop first                                    |
